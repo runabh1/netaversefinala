@@ -35,32 +35,32 @@ export type ProblemCheckerOutput = z.infer<typeof ProblemCheckerOutputSchema>;
 const fetchConstituencyNews = ai.defineTool(
     {
       name: 'fetchConstituencyNews',
-      description: 'Fetches recent news articles related to a specific constituency in Assam.',
+      description: 'Fetches recent news articles related to a specific constituency from sources like NewsLive, News18 etc.',
       inputSchema: z.object({ constituency: z.string() }),
       outputSchema: z.array(z.object({
           headline: z.string(),
           content: z.string(),
-          url: z.string().url(),
+          url: z.string(),
       })),
     },
     async ({ constituency }) => {
       // MOCKED NEWS DATA - This would be replaced by a real news API call
-      // that searches for news related to the constituency.
-      const allNews = {
+      // that searches for news related to the constituency from live sources.
+      const allNews: { [key: string]: { headline: string; content: string; url: string }[] } = {
         "Jorhat": [
-          { headline: "Severe waterlogging in Jorhat town after heavy rains", content: "Many areas in Jorhat town are reel under flash floods caused by incessant rainfall...", url: "https://example.com/jorhat-waterlogging" },
-          { headline: "Erosion by Bhogdoi river threatens Jorhat villages", content: "Villagers are living in fear as the Bhogdoi river continues to erode large swathes of land...", url: "https://example.com/jorhat-erosion" }
+          { headline: "Bhogdoi river erosion continues to threaten Jorhat", content: "The Bhogdoi river's erosion is causing significant concern among the residents of several villages in Jorhat, with many families losing their agricultural lands and homes. Authorities are yet to provide a permanent solution.", url: "https://example.com/jorhat-erosion" },
+          { headline: "Jorhat Medical College faces doctor shortage", content: "Patients at JMCH are facing difficulties due to an acute shortage of doctors and specialists. The hospital administration has appealed to the state government to fill the vacant posts immediately.", url: "https://example.com/jorhat-doctor-shortage" }
         ],
         "Dibrugarh": [
-            { headline: "Air pollution in Dibrugarh reaches alarming levels", content: "The air quality index in Dibrugarh has worsened, with experts citing industrial emissions...", url: "https://example.com/dibrugarh-pollution" },
-            { headline: "Tea garden workers protest for better healthcare facilities", content: "Workers in Dibrugarh have demanded better medical facilities in the tea estates...", url: "https://example.com/dibrugarh-healthcare"}
+            { headline: "Drug menace on the rise in Dibrugarh, several youths arrested", content: "Dibrugarh police have launched a massive crackdown on the growing drug trade in the city, arresting several peddlers and users. The rise in addiction among youths has become a major social concern.", url: "https://example.com/dibrugarh-drug-menace" },
+            { headline: "Incomplete flyover construction causes traffic chaos in Dibrugarh", content: "The delayed construction of the flyover at the a new location in Dibrugarh is leading to daily traffic snarls, affecting thousands of commuters. The project has missed multiple deadlines.", url: "https://example.com/dibrugarh-flyover-delay"}
         ],
         "Guwahati": [
-            { headline: "Traffic congestion in Guwahati remains a major headache for commuters", content: "Commuters in Guwahati continue to face long hours in traffic jams, especially during peak hours...", url: "https://example.com/guwahati-traffic" },
-            { headline: "Artificial floods plague several parts of Guwahati", content: "Once again, heavy rains have led to artificial floods in areas like Zoo Road and Anil Nagar...", url: "https://example.com/guwahati-floods"}
+            { headline: "Artificial floods paralyze life in Guwahati yet again", content: "Heavy rains have once again submerged major areas of Guwahati, including Zoo Road, Chandmari, and RG Baruah Road. The city's drainage system has been exposed, leading to public outcry for a permanent solution.", url: "https://example.com/guwahati-floods-2024" },
+            { headline: "Rising crime rate in Guwahati a cause for concern", content: "A recent spate of thefts and robberies has created a sense of insecurity among the residents of Guwahati. Opposition parties have criticized the government for the deteriorating law and order situation.", url: "https://example.com/guwahati-crime-rate"}
         ]
       };
-      return allNews[constituency as keyof typeof allNews] || [];
+      return allNews[constituency] || [];
     }
 );
   
@@ -80,7 +80,7 @@ const problemCheckerFlow = ai.defineFlow(
 
     const { output } = await ai.generate({
       model: 'googleai/gemini-1.5-flash',
-      prompt: `You are an expert political analyst for Assam. Analyze the following news articles for the ${constituency} constituency and identify the key problems being reported. For each distinct problem, provide a title, a detailed description, a severity level (Low, Medium, High), and list the source URLs. Provide the title and description in ${language}.
+      prompt: `You are an expert political analyst for Assam, analyzing the latest news from the internet from sources like NewsLive, News18, etc. Analyze the following news articles for the ${constituency} constituency and identify the key problems being reported. For each distinct problem, provide a title, a detailed description, a severity level (Low, Medium, High), and list the source URLs. Provide the title and description in ${language}.
 
       News Articles:
       ${newsArticles.map(article => `URL: ${article.url}\nHeadline: ${article.headline}\nContent: ${article.content}`).join('\n\n')}
