@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Search, AlertCircle, ArrowRight, TrendingUp, TrendingDown, Minus } from 'lucide-react';
+import { Loader2, Search, AlertCircle, ArrowRight, TrendingUp, TrendingDown, Minus, Languages } from 'lucide-react';
 import { checkProblems, ProblemCheckerOutput } from '@/ai/flows/problem-checker';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
@@ -28,6 +28,7 @@ const SeverityIcon = ({ severity }: { severity: 'Low' | 'Medium' | 'High' }) => 
 
 export default function ProblemChecker() {
   const [constituency, setConstituency] = useState<string>('');
+  const [language, setLanguage] = useState<string>('English');
   const [isLoading, setIsLoading] = useState(false);
   const [result, setResult] = useState<ProblemCheckerOutput | null>(null);
   const { toast } = useToast();
@@ -46,7 +47,7 @@ export default function ProblemChecker() {
     setResult(null);
 
     try {
-      const analysisResult = await checkProblems({ constituency });
+      const analysisResult = await checkProblems({ constituency, language });
       setResult(analysisResult);
        toast({
         title: 'Analysis Complete',
@@ -73,11 +74,21 @@ export default function ProblemChecker() {
         <CardContent>
             <div className="flex flex-col sm:flex-row gap-2 mb-6">
                 <Select onValueChange={setConstituency} value={constituency}>
-                    <SelectTrigger>
+                    <SelectTrigger className="sm:w-1/3">
                         <SelectValue placeholder="Select a constituency" />
                     </SelectTrigger>
                     <SelectContent>
                         {constituencies.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                    </SelectContent>
+                </Select>
+                 <Select onValueChange={setLanguage} value={language}>
+                    <SelectTrigger className="sm:w-1/3">
+                        <Languages className="mr-2 h-4 w-4 text-muted-foreground" />
+                        <SelectValue placeholder="Select language" />
+                    </SelectTrigger>
+                    <SelectContent>
+                        <SelectItem value="English">English</SelectItem>
+                        <SelectItem value="Assamese">Assamese</SelectItem>
                     </SelectContent>
                 </Select>
                 <Button onClick={handleAnalyze} disabled={isLoading || !constituency} className="sm:w-auto w-full">

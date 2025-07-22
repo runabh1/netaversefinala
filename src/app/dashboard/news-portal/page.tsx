@@ -4,34 +4,42 @@ import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Newspaper, ArrowRight } from 'lucide-react';
-import { analyzeNews, NewsAnalysisOutput } from '@/ai/flows/news-analyzer';
+import { Loader2, Newspaper, ArrowRight, Languages } from 'lucide-react';
+import { analyzeNews, NewsAnalysisInput, NewsAnalysisOutput } from '@/ai/flows/news-analyzer';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 export default function NewsPortalPage() {
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
   const [news, setNews] = useState<NewsAnalysisOutput | null>(null);
+  const [language, setLanguage] = useState('English');
   const { toast } = useToast();
 
+  const fetchNews = async (lang: string) => {
+    setIsLoading(true);
+    setNews(null);
+    try {
+      const result = await analyzeNews({ language: lang });
+      setNews(result);
+    } catch (error) {
+      console.error('Failed to fetch news:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to fetch the latest news. Please try again later.',
+        variant: 'destructive',
+      });
+    }
+    setIsLoading(false);
+  };
+  
   useEffect(() => {
-    const fetchNews = async () => {
-      setIsLoading(true);
-      try {
-        const result = await analyzeNews();
-        setNews(result);
-      } catch (error) {
-        console.error('Failed to fetch news:', error);
-        toast({
-          title: 'Error',
-          description: 'Failed to fetch the latest news. Please try again later.',
-          variant: 'destructive',
-        });
-      }
-      setIsLoading(false);
-    };
+    fetchNews(language);
+  }, []); // Fetch on initial load with default language
 
-    fetchNews();
-  }, [toast]);
+  const handleLanguageChange = (lang: string) => {
+    setLanguage(lang);
+    fetchNews(lang);
+  };
 
   return (
     <div className="space-y-6">
@@ -42,13 +50,29 @@ export default function NewsPortalPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Newspaper className="text-primary" />
-            Latest Headlines
-          </CardTitle>
-          <CardDescription>
-            AI-powered summaries of the most important news. Click to read the full article.
-          </CardDescription>
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <CardTitle className="flex items-center gap-2">
+                <Newspaper className="text-primary" />
+                Latest Headlines
+              </CardTitle>
+              <CardDescription className="mt-2">
+                AI-powered summaries of the most important news. Click to read the full article.
+              </CardDescription>
+            </div>
+            <div className="w-full sm:w-48">
+              <Select onValueChange={handleLanguageChange} value={language}>
+                <SelectTrigger>
+                  <Languages className="mr-2 h-4 w-4 text-muted-foreground" />
+                  <SelectValue placeholder="Select language" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="English">English</SelectItem>
+                  <SelectItem value="Assamese">Assamese</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
         </CardHeader>
         <CardContent>
           {isLoading ? (

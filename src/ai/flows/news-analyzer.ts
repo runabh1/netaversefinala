@@ -4,11 +4,18 @@
  * @fileOverview This file defines the News Analyzer flow, which fetches and summarizes news from Assam.
  *
  * - analyzeNews - A function that fetches and summarizes news.
+ * - NewsAnalysisInput - The input type for the analyzeNews function.
  * - NewsAnalysisOutput - The return type for the analyzeNews function.
  */
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
+
+
+export const NewsAnalysisInputSchema = z.object({
+    language: z.enum(['Assamese', 'English']).describe('The language for the news summary.'),
+});
+export type NewsAnalysisInput = z.infer<typeof NewsAnalysisInputSchema>;
 
 const NewsArticleSchema = z.object({
   headline: z.string().describe('The headline of the news article.'),
@@ -71,17 +78,17 @@ const fetchAssamNews = ai.defineTool(
 const newsAnalyzerFlow = ai.defineFlow(
   {
     name: 'newsAnalyzerFlow',
-    inputSchema: z.object({}),
+    inputSchema: NewsAnalysisInputSchema,
     outputSchema: NewsAnalysisOutputSchema,
   },
-  async () => {
+  async ({ language }) => {
     const rawNews = await fetchAssamNews({});
     
     const summaries = await Promise.all(
         rawNews.map(async (article) => {
             const { text: summary } = await ai.generate({
                 model: 'googleai/gemini-pro',
-                prompt: `Summarize the following news article in one or two sentences:\n\nHeadline: ${article.headline}\nContent: ${article.content}`,
+                prompt: `Summarize the following news article in one or two sentences in ${language}:\n\nHeadline: ${article.headline}\nContent: ${article.content}`,
             });
             return {
                 headline: article.headline,
@@ -96,6 +103,6 @@ const newsAnalyzerFlow = ai.defineFlow(
   }
 );
 
-export async function analyzeNews(): Promise<NewsAnalysisOutput> {
-  return newsAnalyzerFlow({});
+export async function analyzeNews(input: NewsAnalysisInput): Promise<NewsAnalysisOutput> {
+  return newsAnalyzerFlow(input);
 }

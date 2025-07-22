@@ -13,6 +13,7 @@ import {z} from 'genkit';
 
 const ProblemCheckerInputSchema = z.object({
   constituency: z.string().describe('The name of the constituency to check for problems.'),
+  language: z.enum(['Assamese', 'English']).describe('The language for the problem analysis.'),
 });
 export type ProblemCheckerInput = z.infer<typeof ProblemCheckerInputSchema>;
 
@@ -35,7 +36,7 @@ const fetchConstituencyNews = ai.defineTool(
     {
       name: 'fetchConstituencyNews',
       description: 'Fetches recent news articles related to a specific constituency in Assam.',
-      inputSchema: ProblemCheckerInputSchema,
+      inputSchema: z.object({ constituency: z.string() }),
       outputSchema: z.array(z.object({
           headline: z.string(),
           content: z.string(),
@@ -70,7 +71,7 @@ const problemCheckerFlow = ai.defineFlow(
     inputSchema: ProblemCheckerInputSchema,
     outputSchema: ProblemCheckerOutputSchema,
   },
-  async ({ constituency }) => {
+  async ({ constituency, language }) => {
     const newsArticles = await fetchConstituencyNews({ constituency });
 
     if (newsArticles.length === 0) {
@@ -79,7 +80,7 @@ const problemCheckerFlow = ai.defineFlow(
 
     const { output } = await ai.generate({
       model: 'googleai/gemini-pro',
-      prompt: `You are an expert political analyst for Assam. Analyze the following news articles for the ${constituency} constituency and identify the key problems being reported. For each distinct problem, provide a title, a detailed description, a severity level (Low, Medium, High), and list the source URLs.
+      prompt: `You are an expert political analyst for Assam. Analyze the following news articles for the ${constituency} constituency and identify the key problems being reported. For each distinct problem, provide a title, a detailed description, a severity level (Low, Medium, High), and list the source URLs. Provide the title and description in ${language}.
 
       News Articles:
       ${newsArticles.map(article => `URL: ${article.url}\nHeadline: ${article.headline}\nContent: ${article.content}`).join('\n\n')}
