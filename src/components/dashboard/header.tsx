@@ -5,15 +5,13 @@ import {
   BotMessageSquare,
   CircleUser,
   FileText,
-  HeartPulse,
-  Home,
   LayoutDashboard,
-  LogOut,
   Menu,
-  Settings,
+  Mic,
+  Newspaper,
+  Search,
 } from 'lucide-react'
 
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
   Card,
@@ -59,6 +57,27 @@ export function Header() {
               <LayoutDashboard className="h-5 w-5" />
               Dashboard
             </Link>
+             <Link
+              href="/dashboard/news-portal"
+              className="mx-[-0.65rem] flex items-center gap-4 rounded-xl px-3 py-2 text-muted-foreground hover:text-foreground"
+            >
+              <Newspaper className="h-5 w-5" />
+              News Portal
+            </Link>
+             <Link
+              href="/dashboard/problem-checker"
+              className="mx-[-0.65rem] flex items-center gap-4 rounded-xl px-3 py-2 text-muted-foreground hover:text-foreground"
+            >
+              <Search className="h-5 w-5" />
+              Problem Checker
+            </Link>
+             <Link
+              href="/dashboard/speech-generator"
+              className="mx-[-0.65rem] flex items-center gap-4 rounded-xl px-3 py-2 text-muted-foreground hover:text-foreground"
+            >
+              <Mic className="h-5 w-5" />
+              Speech Generator
+            </Link>
             <Link
               href="/dashboard/birodhi-bot"
               className="mx-[-0.65rem] flex items-center gap-4 rounded-xl px-3 py-2 text-muted-foreground hover:text-foreground"
@@ -72,13 +91,6 @@ export function Header() {
             >
               <FileText className="h-5 w-5" />
               Manifesto Generator
-            </Link>
-             <Link
-              href="/dashboard/sentiment-analysis"
-              className="mx-[-0.65rem] flex items-center gap-4 rounded-xl px-3 py-2 text-muted-foreground hover:text-foreground"
-            >
-              <HeartPulse className="h-5 w-5" />
-              Sentiment Analysis
             </Link>
           </nav>
           <div className="mt-auto">

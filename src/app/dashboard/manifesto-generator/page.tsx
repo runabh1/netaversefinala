@@ -5,12 +5,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Label } from '@/components/ui/label'
-import { Mic, Loader2, FileDown, Languages, Star, Lock } from 'lucide-react'
+import { Mic, Loader2, FileDown, Languages, Star } from 'lucide-react'
 import { useToast } from '@/hooks/use-toast'
-import { Badge } from '@/components/ui/badge'
-import Link from 'next/link'
-
-const isSubscribed = false; // Mock subscription status
 
 export default function ManifestoGeneratorPage() {
   const [isRecording, setIsRecording] = useState(false)
@@ -29,16 +25,6 @@ export default function ManifestoGeneratorPage() {
   }
 
   const handleGenerate = async () => {
-    if (!isSubscribed) {
-       toast({
-        title: 'Premium Feature Locked',
-        description: 'Please upgrade your plan to use the AI Manifesto Generator.',
-        variant: 'destructive',
-        action: <Button asChild><Link href="/dashboard/settings">Upgrade</Link></Button>
-      })
-      return
-    }
-
     if(isRecording) {
         toast({ title: 'Please stop recording first', variant: 'destructive'})
         return
@@ -54,28 +40,14 @@ export default function ManifestoGeneratorPage() {
 
   return (
     <div className="space-y-6">
-      <header className="flex justify-between items-start">
+      <header>
         <div>
           <h1 className="text-3xl font-bold font-headline">AI Manifesto Generator</h1>
           <p className="text-muted-foreground">Generate a 10-page campaign manifesto from your voice.</p>
         </div>
-        <Badge variant={isSubscribed ? "default" : "destructive"} className="gap-1.5">
-            {isSubscribed ? <Star className="h-3 w-3" /> : <Lock className="h-3 w-3" />}
-            {isSubscribed ? 'Premium Active' : 'Premium Feature'}
-        </Badge>
       </header>
       
-      <div className={`relative ${!isSubscribed ? 'opacity-50 pointer-events-none' : ''}`}>
-        {!isSubscribed && (
-            <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-background/60 backdrop-blur-sm rounded-lg">
-                <Lock className="h-12 w-12 text-primary mb-4" />
-                <h3 className="font-headline text-xl font-semibold">Feature Locked</h3>
-                <p className="text-muted-foreground">Upgrade to a premium plan to access.</p>
-                <Button asChild className="mt-4">
-                    <Link href="/dashboard/settings">Upgrade Now</Link>
-                </Button>
-            </div>
-        )}
+      <div>
         <Card>
           <CardHeader>
             <CardTitle>Create Your Manifesto</CardTitle>

@@ -1,27 +1,17 @@
 'use client'
-import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip } from "recharts"
-
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
-import { ArrowUpRight, Handshake, IndianRupee, MessageCircleHeart, Users } from "lucide-react"
+import { ArrowUpRight, Handshake, IndianRupee, MessageCircleHeart, Users, Newspaper, Search, Mic } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
-
-const sentimentData = [
-  { name: 'Jan', positive: 65, negative: 35 },
-  { name: 'Feb', positive: 70, negative: 30 },
-  { name: 'Mar', positive: 75, negative: 25 },
-  { name: 'Apr', positive: 60, negative: 40 },
-  { name: 'May', positive: 80, negative: 20 },
-  { name: 'Jun', positive: 85, negative: 15 },
-]
+import ProblemChecker from "@/components/dashboard/problem-checker"
 
 const recentActivities = [
   { id: 1, type: "Scheme", description: "New 'Clean Water' initiative launched.", status: "Completed", date: "2 days ago" },
-  { id: 2, type: "Sentiment", description: "Negative sentiment spike detected on Twitter.", status: "Alert", date: "3 hours ago" },
-  { id: 3, type: "Manifesto", description: "Draft manifesto v2 generated.", status: "In Progress", date: "1 day ago" },
   { id: 4, type: "BirodhiBot", description: "Analyzed opponent's speech from rally.", status: "Completed", date: "5 hours ago" },
+  { id: 2, type: "Problem Checker", description: "High-priority issue 'Flooding' detected in Jorhat.", status: "Alert", date: "3 hours ago" },
+  { id: 3, type: "Manifesto", description: "Draft manifesto v2 generated.", status: "In Progress", date: "1 day ago" },
   { id: 5, type: "Development", description: "Road construction project approved.", status: "New", date: "6 days ago" },
 ]
 
@@ -41,12 +31,16 @@ export default function Dashboard() {
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Voter Sentiment</CardTitle>
-            <MessageCircleHeart className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-sm font-medium">Key Modules</CardTitle>
+            <div className="flex -space-x-2">
+                <Newspaper className="h-4 w-4 text-muted-foreground" />
+                <Search className="h-4 w-4 text-muted-foreground" />
+                <Mic className="h-4 w-4 text-muted-foreground" />
+            </div>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">78% Positive</div>
-            <p className="text-xs text-muted-foreground">+3.2% from last week</p>
+            <div className="text-2xl font-bold">News, Problems & Speech</div>
+            <p className="text-xs text-muted-foreground">New AI tools at your disposal</p>
           </CardContent>
         </Card>
         <Card className="md:col-span-2 lg:col-span-1">
@@ -61,30 +55,9 @@ export default function Dashboard() {
         </Card>
       </div>
 
-      <Card className="xl:col-span-2">
-        <CardHeader>
-          <CardTitle>Sentiment Trend</CardTitle>
-          <CardDescription>Positive vs. Negative sentiment over the last 6 months.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <ResponsiveContainer width="100%" height={300}>
-            <BarChart data={sentimentData}>
-              <XAxis dataKey="name" stroke="#888888" fontSize={12} tickLine={false} axisLine={false} />
-              <YAxis stroke="#888888" fontSize={12} tickLine={false} axisLine={false} tickFormatter={(value) => `${value}%`} />
-              <Tooltip
-                contentStyle={{
-                  backgroundColor: 'hsl(var(--card))',
-                  borderColor: 'hsl(var(--border))',
-                  color: 'hsl(var(--card-foreground))',
-                  borderRadius: 'var(--radius)'
-                }}
-              />
-              <Bar dataKey="positive" fill="hsl(var(--primary))" name="Positive" radius={[4, 4, 0, 0]} />
-              <Bar dataKey="negative" fill="hsl(var(--destructive))" name="Negative" radius={[4, 4, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
-        </CardContent>
-      </Card>
+      <div className="xl:col-span-2">
+         <ProblemChecker />
+      </div>
 
       <Card>
         <CardHeader>
