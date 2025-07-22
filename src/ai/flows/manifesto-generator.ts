@@ -43,13 +43,25 @@ const generateManifestoContent = ai.defineTool({
     fullManifestoText: z.string().describe('The full text content of the 10-page manifesto.'),
   }),
 }, async (input) => {
-  // TODO: Implement manifesto content generation here using a powerful model.
-  // Placeholder implementation:
-  return {
-    visionBullets: [`Vision 1 based on text in ${input.language}`, `Vision 2 based on text in ${input.language}`],
-    slogans: [`Slogan 1 based on text in ${input.language}`, `Slogan 2 based on text in ${input.language}`],
-    fullManifestoText: `TODO: 10-page manifesto content in ${input.language} based on: ${input.manifestoText}`,
-  };
+  // In a real implementation, you would use a powerful model to generate this content.
+  // This is a placeholder for demonstration purposes.
+  const { output } = await ai.generate({
+    model: 'googleai/gemini-1.5-flash',
+    prompt: `You are a political campaign strategist. Based on the following core ideas in ${input.language}, generate a full 10-page manifesto text, a list of 5-10 powerful vision bullet points, and 3-5 catchy slogans. Return this as a JSON object.
+
+    Core Ideas:
+    ${input.manifestoText}
+    `,
+    output: {
+      schema: z.object({
+        visionBullets: z.array(z.string()),
+        slogans: z.array(z.string()),
+        fullManifestoText: z.string(),
+      })
+    }
+  });
+
+  return output || { visionBullets: [], slogans: [], fullManifestoText: "" };
 });
 
 const generatePdf = ai.defineTool({
@@ -60,26 +72,12 @@ const generatePdf = ai.defineTool({
   }),
   outputSchema: z.string().describe('The PDF document as a data URI.'),
 }, async (input) => {
-  // TODO: Implement PDF generation here.
-  // Placeholder implementation:
-  return `data:application/pdf;base64,TODO_BASE64_ENCODED_PDF_DATA_FROM:${input.fullManifestoText}`;
+  // This is a placeholder for a real PDF generation service.
+  // In a production app, you would integrate a library like jsPDF or a service to create the PDF.
+  const base64Content = Buffer.from(input.fullManifestoText).toString('base64');
+  return `data:application/pdf;base64,${base64Content}`;
 });
 
-
-const manifestoPrompt = ai.definePrompt({
-  name: 'manifestoPrompt',
-  model: 'googleai/gemini-1.5-flash',
-  tools: [generateManifestoContent, generatePdf],
-  input: { schema: GenerateManifestoInputSchema },
-  prompt: `You are a political campaign manager. Your task is to generate a 10-page PDF manifesto based on the user's input text.
-
-  First, generate the content for the manifesto, including vision bullets and slogans, using the generateManifestoContent tool in the specified language: {{{language}}}.
-  Then, generate the PDF document using the generatePdf tool.
-
-  User Input Text: {{{manifestoText}}}
-  Language: {{{language}}}
-  `,
-});
 
 const generateManifestoFlow = ai.defineFlow(
   {
@@ -88,15 +86,18 @@ const generateManifestoFlow = ai.defineFlow(
     outputSchema: GenerateManifestoOutputSchema,
   },
   async input => {
-    const { output } = await manifestoPrompt(input);
+    // 1. Generate the manifesto content
+    const content = await generateManifestoContent(input);
 
-    // Since the prompt orchestrates the tool calls, the final result (PDF data URI) should be in the output.
-    // The actual key might vary depending on how the final tool call result is aggregated.
-    // You might need to inspect the 'output' object to find the correct key for the PDF data URI.
-    // For this example, we assume the 'generatePdf' tool's output is what we need.
-    const pdfUri = (output as any)?.manifestoPdfDataUri || (output as any)?.pdfDataUri || (output as any);
+    if (!content.fullManifestoText) {
+      throw new Error("Failed to generate manifesto content.");
+    }
+    
+    // 2. Generate the PDF from the content
+    const pdfUri = await generatePdf({ fullManifestoText: content.fullManifestoText });
+
     if (typeof pdfUri !== 'string') {
-       console.error("Could not find PDF data URI in flow output:", output);
+       console.error("Could not find PDF data URI in flow output:", pdfUri);
        throw new Error("Failed to generate PDF URI.");
     }
 
