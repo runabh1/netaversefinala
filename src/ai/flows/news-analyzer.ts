@@ -77,33 +77,22 @@ const newsAnalyzerFlow = ai.defineFlow(
   async () => {
     const rawNews = await fetchAssamNews({});
     
-    const { output } = await ai.generate({
-        prompt: `You are a news summarization expert. For each of the following articles, provide a concise summary.
+    const summaries = await Promise.all(
+        rawNews.map(async (article) => {
+            const { text: summary } = await ai.generate({
+                model: 'googleai/gemini-2.0-flash',
+                prompt: `Summarize the following news article in one or two sentences:\n\nHeadline: ${article.headline}\nContent: ${article.content}`,
+            });
+            return {
+                headline: article.headline,
+                source: article.source,
+                summary: summary || 'Could not summarize.',
+                url: article.url,
+            };
+        })
+    );
 
-        Articles:
-        ${rawNews.map(article => `Headline: ${article.headline}\nContent: ${article.content}`).join('\n\n')}
-        `,
-        output: {
-            schema: z.object({
-                summaries: z.array(z.object({
-                    headline: z.string(),
-                    summary: z.string(),
-                }))
-            })
-        }
-    });
-
-    if (!output) {
-        throw new Error("Failed to generate news summaries.");
-    }
-    
-    const articles = output.summaries.map((summary, index) => ({
-        ...summary,
-        url: rawNews[index].url,
-        source: rawNews[index].source,
-    }));
-
-    return { articles };
+    return { articles: summaries };
   }
 );
 

@@ -51,6 +51,7 @@ const birodhiBotFlow = ai.defineFlow(
     }
 
     const { output } = await ai.generate({
+        model: 'googleai/gemini-2.0-flash',
         prompt: `You are an expert political analyst. You are given a transcription of a political opponent's speech.
         Your task is to:
         1. Summarize the speech.

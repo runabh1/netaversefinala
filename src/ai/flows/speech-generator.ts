@@ -37,6 +37,7 @@ const speechGeneratorFlow = ai.defineFlow(
   async ({ constituency, topic, language, tone }) => {
     
     const { output } = await ai.generate({
+      model: 'googleai/gemini-2.0-flash',
       prompt: `You are an expert political speechwriter in Assam.
       
       Write a compelling and effective political speech in the ${language} language.
