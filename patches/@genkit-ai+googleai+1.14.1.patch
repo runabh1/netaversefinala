@@ -1,0 +1,67 @@
+diff --git a/node_modules/@genkit-ai/googleai/dist/index.js b/node_modules/@genkit-ai/googleai/dist/index.js
+index 035b6b1..369a3d4 100644
+--- a/node_modules/@genkit-ai/googleai/dist/index.js
++++ b/node_modules/@genkit-ai/googleai/dist/index.js
+@@ -213,7 +213,7 @@
+     return {
+         baseURL: `https://${apiSettings.endpoint || 'generativelanguage.googleapis.com'}/${apiSettings.apiVersion || 'v1beta'}`,
+         params: {
+-            key: options === null || options === void 0 ? void 0 : options.apiKey,
++            key: this.options.apiKey,
+         },
+         headers: Object.assign(Object.assign({}, headers), { 'x-goog-api-client': USER_AGENT }),
+     };
+@@ -226,7 +226,7 @@
+     return this.wrapRequest(async () => {
+         var _a, _b;
+         const client = this.getClient(options, { 'Content-Type': 'application/json' });
+-        const url = `/models/${model.name}:generateContent`;
++        const url = `/models/${model.name}:generateContent`.replace('v1beta', 'v1');
+         const response = await client.post(url, req);
+         return {
+             candidates: (_b = (_a = response.data) === null || _a === void 0 ? void 0 : _a.candidates) === null || _b === void 0 ? void 0 : _b.map(fromCandidate),
+@@ -242,7 +242,7 @@
+     return this.wrapRequest(async () => {
+         var _a, _b, _c;
+         const client = this.getClient(options, { 'Content-Type': 'application/json' });
+-        const url = `/models/${model.name}:streamGenerateContent?alt=sse`;
++        const url = `/models/${model.name}:streamGenerateContent?alt=sse`.replace('v1beta', 'v1');
+         const response = await client.post(url, req, {
+             responseType: 'stream',
+         });
+@@ -274,7 +274,7 @@
+     return this.wrapRequest(async () => {
+         var _a, _b;
+         const client = this.getClient(options, { 'Content-Type': 'application/json' });
+-        const url = `/models/${model.name}:embedContent`;
++        const url = `/models/${model.name}:embedContent`.replace('v1beta', 'v1');
+         const response = await client.post(url, req);
+         return {
+             embedding: fromContentEmbedding((_b = (_a = response.data) === null || _a === void 0 ? void 0 : _a.embedding) !== null && _b !== void 0 ? _b : {}),
+@@ -288,7 +288,7 @@
+     return this.wrapRequest(async () => {
+         var _a, _b;
+         const client = this.getClient(options, { 'Content-Type': 'application/json' });
+-        const url = `/models/${model.name}:batchEmbedContents`;
++        const url = `/models/${model.name}:batchEmbedContents`.replace('v1beta', 'v1');
+         const response = await client.post(url, req);
+         return {
+             embeddings: (_b = (_a = response.data) === null || _a === void 0 ? void 0 : _a.embeddings) === null || _b === void 0 ? void 0 : _b.map(fromContentEmbedding),
+@@ -301,7 +301,7 @@
+     return this.wrapRequest(async () => {
+         var _a, _b, _c;
+         const client = this.getClient(options, { 'Content-Type': 'application/json' });
+-        const url = `/models/${model.name}:countTokens`;
++        const url = `/models/${model.name}:countTokens`.replace('v1beta', 'v1');
+         const response = await client.post(url, req);
+         return {
+             totalTokens: (_c = (_b = (_a = response.data) === null || _a === void 0 ? void 0 : _a.totalTokens) !== null && _b !== void 0 ? _b : 0, -1) !== null && _c !== void 0 ? _c : 0,
+@@ -315,7 +315,7 @@
+     return this.wrapRequest(async () => {
+         var _a, _b;
+         const client = this.getClient(options);
+-        const url = `/models/${model.name}`;
++        const url = `/models/${model.name}`.replace('v1beta', 'v1');
+         const response = await client.get(url);
+         return fromModelInfo((_b = (_a = response.data) !== null && _a !== void 0 ? _a : {}) !== null && _b !== void 0 ? _b : {});
+     });
