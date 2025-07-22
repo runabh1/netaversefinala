@@ -92,7 +92,7 @@ const problemCheckerFlow = ai.defineFlow(
 
     const { output } = await ai.generate({
       model: 'googleai/gemini-1.5-flash',
-      prompt: `You are an expert political analyst for Assam, analyzing the latest real-time news from the internet from sources like NewsLive, News18, Pratidin Time, and The Assam Tribune. Analyze the following news articles for the ${constituency} constituency and identify the key problems being reported. For each distinct problem, provide a title, a detailed description, a severity level (Low, Medium, High), and list the source URLs. Provide the title and description in ${language}.
+      prompt: `You are an expert political analyst for Assam, analyzing the latest real-time news from the internet from sources like NewsLive, News18, Pratidin Time, and The Assam Tribune. Your task is to identify the most critical and recent problems in the ${constituency} constituency based on the provided "hot news" articles. For each distinct problem, provide a short title, a detailed description of the issue, a severity level (Low, Medium, High), and list the source URLs. Provide the title and description in ${language}.
 
       News Articles:
       ${newsArticles.map(article => `URL: ${article.url}\nHeadline: ${article.headline}\nContent: ${article.content}`).join('\n\n')}

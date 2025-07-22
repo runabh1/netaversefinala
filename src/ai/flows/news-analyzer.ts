@@ -88,7 +88,7 @@ const newsAnalyzerFlow = ai.defineFlow(
         rawNews.map(async (article) => {
             const { text: summary } = await ai.generate({
                 model: 'googleai/gemini-1.5-flash',
-                prompt: `You are a news editor. Your analysis is based on the most recent data from prominent Assamese news portals like NewsLive, News18, The Assam Tribune, and Pratidin Time. Based on the provided news article content, write a concise, neutral, one or two-sentence summary in ${language}.
+                prompt: `You are an AI news analyst, scanning the latest real-time data from prominent Assamese news portals like NewsLive, News18, The Assam Tribune, and Pratidin Time. Your task is to provide a concise, neutral, one or two-sentence summary of the provided "hot news" article in ${language}.
 
                 Article content:
                 Headline: ${article.headline}
