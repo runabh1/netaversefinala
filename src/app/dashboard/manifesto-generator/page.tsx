@@ -40,7 +40,7 @@ export default function ManifestoGeneratorPage() {
         setResult(response);
         toast({
             title: 'Manifesto Generated!',
-            description: 'Your 10-page PDF manifesto is ready for download.',
+            description: 'Your manifesto text is ready for download.',
         });
     } catch (error) {
         console.error("Manifesto generation failed:", error);
@@ -54,13 +54,26 @@ export default function ManifestoGeneratorPage() {
 
     setIsGenerating(false)
   }
+  
+  const handleDownload = () => {
+    if (!result?.fullManifestoText) return;
+    const blob = new Blob([result.fullManifestoText], { type: 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'manifesto.txt';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
 
   return (
     <div className="space-y-6">
       <header>
         <div>
           <h1 className="text-3xl font-bold font-headline">AI Manifesto Generator</h1>
-          <p className="text-muted-foreground">Generate a 10-page campaign manifesto from your written ideas.</p>
+          <p className="text-muted-foreground">Generate a campaign manifesto from your written ideas.</p>
         </div>
       </header>
       
@@ -69,7 +82,7 @@ export default function ManifestoGeneratorPage() {
           <CardHeader>
             <CardTitle>Create Your Manifesto</CardTitle>
             <CardDescription>
-              Write down your core ideas, select a language, and let AI craft your vision into a professional PDF.
+              Write down your core ideas, select a language, and let AI craft your vision.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
@@ -113,12 +126,10 @@ export default function ManifestoGeneratorPage() {
                     <Skeleton className="h-4 w-5/6" />
                 </div>
             )}
-            {result?.manifestoPdfDataUri && (
-              <Button variant="secondary" size="lg" asChild>
-                <a href={result.manifestoPdfDataUri} download="manifesto.pdf">
+            {result?.fullManifestoText && (
+              <Button variant="secondary" size="lg" onClick={handleDownload}>
                   <FileDown className="mr-2 h-5 w-5" />
-                  Download PDF Manifesto
-                </a>
+                  Download Manifesto (.txt)
               </Button>
             )}
           </CardFooter>

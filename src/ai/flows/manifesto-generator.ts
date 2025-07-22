@@ -22,7 +22,9 @@ const GenerateManifestoInputSchema = z.object({
 export type GenerateManifestoInput = z.infer<typeof GenerateManifestoInputSchema>;
 
 const GenerateManifestoOutputSchema = z.object({
-  manifestoPdfDataUri: z.string().describe('The generated 10-page PDF manifesto as a data URI.'),
+  fullManifestoText: z.string().describe('The full generated text of the manifesto.'),
+  visionBullets: z.array(z.string()).describe('An array of vision bullet points for the manifesto.'),
+  slogans: z.array(z.string()).describe('An array of catchy slogans for the manifesto.'),
 });
 export type GenerateManifestoOutput = z.infer<typeof GenerateManifestoOutputSchema>;
 
@@ -64,20 +66,6 @@ const generateManifestoContent = ai.defineTool({
   return output || { visionBullets: [], slogans: [], fullManifestoText: "" };
 });
 
-const generatePdf = ai.defineTool({
-  name: 'generatePdf',
-  description: 'Generates a PDF document from the provided manifesto content.',
-  inputSchema: z.object({
-    fullManifestoText: z.string().describe('The full text content of the manifesto.'),
-  }),
-  outputSchema: z.string().describe('The PDF document as a data URI.'),
-}, async (input) => {
-  // This is a placeholder for a real PDF generation service.
-  // In a production app, you would integrate a library like jsPDF or a service to create the PDF.
-  const base64Content = Buffer.from(input.fullManifestoText).toString('base64');
-  return `data:application/pdf;base64,${base64Content}`;
-});
-
 
 const generateManifestoFlow = ai.defineFlow(
   {
@@ -93,14 +81,6 @@ const generateManifestoFlow = ai.defineFlow(
       throw new Error("Failed to generate manifesto content.");
     }
     
-    // 2. Generate the PDF from the content
-    const pdfUri = await generatePdf({ fullManifestoText: content.fullManifestoText });
-
-    if (typeof pdfUri !== 'string') {
-       console.error("Could not find PDF data URI in flow output:", pdfUri);
-       throw new Error("Failed to generate PDF URI.");
-    }
-
-    return {manifestoPdfDataUri: pdfUri};
+    return content;
   }
 );
