@@ -9,6 +9,7 @@ import { analyzeNews } from '@/ai/flows/news-analyzer';
 import { NewsAnalysisOutput } from '@/ai/schemas/news-analyzer-schemas';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { cn } from '@/lib/utils';
 
 export default function NewsPortalPage() {
   const [isLoading, setIsLoading] = useState(false);
