@@ -49,11 +49,20 @@ const generateManifestoContent = ai.defineTool({
   // This is a placeholder for demonstration purposes.
   const { output } = await ai.generate({
     model: 'googleai/gemini-1.5-flash',
-    prompt: `You are a political campaign strategist. Based on the following core ideas in ${input.language}, generate a full 10-page manifesto text, a list of 5-10 powerful vision bullet points, and 3-5 catchy slogans. Return this as a JSON object.
+    prompt: `You are a political campaign strategist. Your task is to generate a comprehensive political manifesto.
 
-    Core Ideas:
-    ${input.manifestoText}
-    `,
+IMPORTANT: The entire output, including the manifesto text, vision bullets, and slogans, MUST be in the ${input.language} language.
+
+Based on the following core ideas, generate:
+1.  A full 10-page manifesto text.
+2.  A list of 5-10 powerful vision bullet points.
+3.  3-5 catchy slogans.
+
+Return this as a JSON object.
+
+Core Ideas:
+${input.manifestoText}
+`,
     output: {
       schema: z.object({
         visionBullets: z.array(z.string()),
