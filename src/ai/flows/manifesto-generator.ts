@@ -49,12 +49,12 @@ const generateManifestoContent = ai.defineTool({
   // This is a placeholder for demonstration purposes.
   const { output } = await ai.generate({
     model: 'googleai/gemini-1.5-flash',
-    prompt: `You are a political campaign strategist. Your task is to generate a comprehensive political manifesto.
+    prompt: `You are a political campaign strategist. Your task is to generate a comprehensive and detailed political manifesto.
 
 IMPORTANT: The entire output, including the manifesto text, vision bullets, and slogans, MUST be in the ${input.language} language.
 
 Based on the following core ideas, generate:
-1.  A full 10-page manifesto text.
+1.  A full, comprehensive, and lengthy manifesto text. This should be well-structured with multiple sections and detailed policy points, equivalent in content to a 10-page document. Do not write a short summary; a substantial and detailed output is required.
 2.  A list of 5-10 powerful vision bullet points.
 3.  3-5 catchy slogans.
 
