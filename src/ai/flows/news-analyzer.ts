@@ -44,7 +44,7 @@ const fetchAssamNews = ai.defineTool(
       })),
     },
     async () => {
-      // MOCKED NEWS DATA - Simulating recent news from popular portals
+      // MOCKED NEWS DATA - To make this real-time, replace this with a call to a live news API.
       return [
         {
           headline: "Guwahati reels under flash floods, waterlogging in several areas after heavy downpour",
@@ -88,7 +88,7 @@ const newsAnalyzerFlow = ai.defineFlow(
         rawNews.map(async (article) => {
             const { text: summary } = await ai.generate({
                 model: 'googleai/gemini-1.5-flash',
-                prompt: `You are a news editor. Your analysis is based on recent data from prominent Assamese news portals like NewsLive, News18, The Assam Tribune, and Pratidin Time. Based on the provided news article content, write a concise, neutral, one or two-sentence summary in ${language}.
+                prompt: `You are a news editor. Your analysis is based on the most recent data from prominent Assamese news portals like NewsLive, News18, The Assam Tribune, and Pratidin Time. Based on the provided news article content, write a concise, neutral, one or two-sentence summary in ${language}.
 
                 Article content:
                 Headline: ${article.headline}

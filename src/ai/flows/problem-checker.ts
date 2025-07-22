@@ -35,7 +35,7 @@ export type ProblemCheckerOutput = z.infer<typeof ProblemCheckerOutputSchema>;
 const fetchConstituencyNews = ai.defineTool(
     {
       name: 'fetchConstituencyNews',
-      description: 'Fetches recent news articles related to a specific constituency from sources like NewsLive, News18 etc.',
+      description: 'Fetches recent news articles related to a specific constituency from prominent sources like NewsLive and News18.',
       inputSchema: z.object({ constituency: z.string() }),
       outputSchema: z.array(z.object({
           headline: z.string(),
@@ -44,8 +44,8 @@ const fetchConstituencyNews = ai.defineTool(
       })),
     },
     async ({ constituency }) => {
-      // MOCKED NEWS DATA - This would be replaced by a real news API call
-      // that searches for news related to the constituency from live sources.
+      // MOCKED NEWS DATA - To make this real-time, replace this with a call to a live news API,
+      // filtering news by the requested 'constituency'.
       const allNews: { [key: string]: { headline: string; content: string; url: string }[] } = {
         "Jorhat": [
           { headline: "Bhogdoi river erosion continues to threaten Jorhat", content: "The Bhogdoi river's erosion is causing significant concern among the residents of several villages in Jorhat, with many families losing their agricultural lands and homes. Authorities are yet to provide a permanent solution.", url: "https://www.indiatodayne.in/assam/story/assam-bhogdoi-river-erosion-triggers-panic-among-residents-in-jorhat-815338-2024-04-20" },
@@ -92,7 +92,7 @@ const problemCheckerFlow = ai.defineFlow(
 
     const { output } = await ai.generate({
       model: 'googleai/gemini-1.5-flash',
-      prompt: `You are an expert political analyst for Assam, analyzing the latest news from the internet from sources like NewsLive, News18, etc. Analyze the following news articles for the ${constituency} constituency and identify the key problems being reported. For each distinct problem, provide a title, a detailed description, a severity level (Low, Medium, High), and list the source URLs. Provide the title and description in ${language}.
+      prompt: `You are an expert political analyst for Assam, analyzing the latest real-time news from the internet from sources like NewsLive, News18, Pratidin Time, and The Assam Tribune. Analyze the following news articles for the ${constituency} constituency and identify the key problems being reported. For each distinct problem, provide a title, a detailed description, a severity level (Low, Medium, High), and list the source URLs. Provide the title and description in ${language}.
 
       News Articles:
       ${newsArticles.map(article => `URL: ${article.url}\nHeadline: ${article.headline}\nContent: ${article.content}`).join('\n\n')}
