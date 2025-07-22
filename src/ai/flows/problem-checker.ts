@@ -22,7 +22,7 @@ const ProblemSchema = z.object({
     title: z.string().describe("A short, descriptive title for the problem."),
     description: z.string().describe("A detailed description of the problem, summarizing the key issues."),
     severity: z.enum(["Low", "Medium", "High"]).describe("The severity level of the problem."),
-    sources: z.array(z.string().url()).describe("A list of news article URLs that report on this problem."),
+    sources: z.array(z.string()).describe("A list of news article URLs that report on this problem."),
 });
 
 const ProblemCheckerOutputSchema = z.object({
