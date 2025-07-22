@@ -5,7 +5,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, Newspaper, ArrowRight, Languages } from 'lucide-react';
-import { analyzeNews, NewsAnalysisInput, NewsAnalysisOutput } from '@/ai/flows/news-analyzer';
+import { analyzeNews } from '@/ai/flows/news-analyzer';
+import { NewsAnalysisOutput } from '@/ai/schemas/news-analyzer-schemas';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
