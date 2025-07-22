@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Newspaper, ArrowRight, Languages } from 'lucide-react';
+import { Loader2, Newspaper, ArrowRight, Languages, RefreshCw } from 'lucide-react';
 import { analyzeNews } from '@/ai/flows/news-analyzer';
 import { NewsAnalysisOutput } from '@/ai/schemas/news-analyzer-schemas';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -35,7 +35,16 @@ export default function NewsPortalPage() {
   
   useEffect(() => {
     fetchNews(language);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []); // Fetch on initial load with default language
+
+  const handleRefresh = () => {
+    toast({
+        title: 'Refreshing news...',
+        description: `Fetching the latest headlines in ${language}.`
+    });
+    fetchNews(language);
+  };
 
   const handleLanguageChange = (lang: string) => {
     setLanguage(lang);
@@ -52,17 +61,23 @@ export default function NewsPortalPage() {
       <Card>
         <CardHeader>
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div>
-              <CardTitle className="flex items-center gap-2">
-                <Newspaper className="text-primary" />
-                Latest Headlines
-              </CardTitle>
+            <div className='flex-1'>
+               <div className="flex items-center gap-2">
+                <CardTitle className="flex items-center gap-2">
+                  <Newspaper className="text-primary" />
+                  Latest Headlines
+                </CardTitle>
+                 <Button variant="ghost" size="icon" onClick={handleRefresh} disabled={isLoading}>
+                    <RefreshCw className={cn("h-4 w-4", isLoading && "animate-spin")} />
+                    <span className="sr-only">Refresh</span>
+                 </Button>
+               </div>
               <CardDescription className="mt-2">
                 AI-powered summaries of the most important news. Click to read the full article.
               </CardDescription>
             </div>
             <div className="w-full sm:w-48">
-              <Select onValueChange={handleLanguageChange} value={language}>
+              <Select onValueChange={handleLanguageChange} value={language} disabled={isLoading}>
                 <SelectTrigger>
                   <Languages className="mr-2 h-4 w-4 text-muted-foreground" />
                   <SelectValue placeholder="Select language" />
