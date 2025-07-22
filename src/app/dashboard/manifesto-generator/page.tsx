@@ -5,37 +5,54 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Button } from '@/components/ui/button'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Label } from '@/components/ui/label'
-import { Mic, Loader2, FileDown, Languages, Star } from 'lucide-react'
+import { Textarea } from '@/components/ui/textarea'
+import { Loader2, FileDown, Languages, FileText } from 'lucide-react'
 import { useToast } from '@/hooks/use-toast'
+import { generateManifesto, GenerateManifestoInput, GenerateManifestoOutput } from '@/ai/flows/manifesto-generator'
+import { Skeleton } from '@/components/ui/skeleton'
 
 export default function ManifestoGeneratorPage() {
-  const [isRecording, setIsRecording] = useState(false)
+  const [manifestoText, setManifestoText] = useState('')
+  const [language, setLanguage] = useState('Assamese')
   const [isGenerating, setIsGenerating] = useState(false)
-  const [manifestoReady, setManifestoReady] = useState(false)
+  const [result, setResult] = useState<GenerateManifestoOutput | null>(null)
   const { toast } = useToast()
 
-  const handleRecord = () => {
-    setIsRecording(!isRecording)
-    setManifestoReady(false)
-    if (!isRecording) {
-      toast({ title: "Recording started", description: "Speak your vision clearly. Click again to stop."})
-    } else {
-      toast({ title: "Recording stopped", description: "Voice input captured."})
-    }
-  }
-
   const handleGenerate = async () => {
-    if(isRecording) {
-        toast({ title: 'Please stop recording first', variant: 'destructive'})
-        return
+    if (!manifestoText.trim()) {
+      toast({
+        title: 'Input required',
+        description: 'Please enter your manifesto ideas before generating.',
+        variant: 'destructive',
+      })
+      return
     }
 
     setIsGenerating(true)
-    setManifestoReady(false)
-    await new Promise(resolve => setTimeout(resolve, 5000))
+    setResult(null)
+    
+    try {
+        const input: GenerateManifestoInput = {
+            manifestoText,
+            language: language as 'Assamese' | 'English',
+        };
+        const response = await generateManifesto(input);
+        setResult(response);
+        toast({
+            title: 'Manifesto Generated!',
+            description: 'Your 10-page PDF manifesto is ready for download.',
+        });
+    } catch (error) {
+        console.error("Manifesto generation failed:", error);
+        toast({
+            title: 'Generation Failed',
+            description: 'Could not generate the manifesto. Please try again.',
+            variant: 'destructive',
+        })
+    }
+
+
     setIsGenerating(false)
-    setManifestoReady(true)
-    toast({ title: 'Manifesto Generated!', description: 'Your 10-page PDF manifesto is ready for download.'})
   }
 
   return (
@@ -43,7 +60,7 @@ export default function ManifestoGeneratorPage() {
       <header>
         <div>
           <h1 className="text-3xl font-bold font-headline">AI Manifesto Generator</h1>
-          <p className="text-muted-foreground">Generate a 10-page campaign manifesto from your voice.</p>
+          <p className="text-muted-foreground">Generate a 10-page campaign manifesto from your written ideas.</p>
         </div>
       </header>
       
@@ -52,26 +69,27 @@ export default function ManifestoGeneratorPage() {
           <CardHeader>
             <CardTitle>Create Your Manifesto</CardTitle>
             <CardDescription>
-              Record your core ideas, select a language, and let AI craft your vision.
+              Write down your core ideas, select a language, and let AI craft your vision into a professional PDF.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
-              <Label>1. Voice Input</Label>
-              <Button
-                variant={isRecording ? 'destructive' : 'outline'}
-                size="lg"
-                className="w-full"
-                onClick={handleRecord}
+              <Label htmlFor="manifesto-text">1. Your Ideas & Vision</Label>
+              <Textarea
+                id="manifesto-text"
+                placeholder="Enter your key points, vision for the future, and campaign promises here..."
+                className="min-h-[150px]"
+                value={manifestoText}
+                onChange={(e) => setManifestoText(e.target.value)}
                 disabled={isGenerating}
-              >
-                <Mic className="mr-2 h-5 w-5" />
-                {isRecording ? 'Stop Recording' : 'Start Recording'}
-              </Button>
+              />
             </div>
             <div className="space-y-2">
               <Label>2. Select Language</Label>
-              <Select defaultValue="Assamese" disabled={isGenerating || isRecording}>
+              <Select 
+                value={language} 
+                onValueChange={setLanguage}
+                disabled={isGenerating}>
                 <SelectTrigger className="w-full">
                    <Languages className="mr-2 h-4 w-4 text-muted-foreground" />
                   <SelectValue placeholder="Select a language" />
@@ -84,13 +102,20 @@ export default function ManifestoGeneratorPage() {
             </div>
           </CardContent>
           <CardFooter className="flex-col items-stretch space-y-4">
-            <Button size="lg" onClick={handleGenerate} disabled={isRecording || isGenerating}>
-              {isGenerating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
+            <Button size="lg" onClick={handleGenerate} disabled={isGenerating}>
+              {isGenerating ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <FileText className="mr-2 h-5 w-5"/>}
               {isGenerating ? 'Generating...' : 'Generate Manifesto'}
             </Button>
-            {manifestoReady && (
+            {isGenerating && (
+                <div className="space-y-2 p-4 text-center">
+                    <p className="text-sm text-muted-foreground">AI is drafting your manifesto... this may take a moment.</p>
+                    <Skeleton className="h-4 w-full" />
+                    <Skeleton className="h-4 w-5/6" />
+                </div>
+            )}
+            {result?.manifestoPdfDataUri && (
               <Button variant="secondary" size="lg" asChild>
-                <a href="#" download="manifesto.pdf">
+                <a href={result.manifestoPdfDataUri} download="manifesto.pdf">
                   <FileDown className="mr-2 h-5 w-5" />
                   Download PDF Manifesto
                 </a>
