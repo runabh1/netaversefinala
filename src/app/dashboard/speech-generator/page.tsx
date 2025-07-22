@@ -9,7 +9,8 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, Mic, Sparkles, Languages, Clipboard, ClipboardCheck } from 'lucide-react';
-import { generateSpeech, SpeechGeneratorInput, SpeechGeneratorOutput } from '@/ai/flows/speech-generator';
+import { generateSpeech } from '@/ai/flows/speech-generator';
+import { SpeechGeneratorInput, SpeechGeneratorOutput } from '@/ai/schemas/speech-generator-schemas';
 import { Skeleton } from '@/components/ui/skeleton';
 
 const constituencies = ["Jorhat", "Dibrugarh", "Guwahati", "Silchar", "Tezpur", "Nagaon", "Tinsukia"];

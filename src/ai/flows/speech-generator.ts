@@ -4,25 +4,11 @@
  * @fileOverview This file defines the Speech Generator flow, which creates a political speech for a given constituency and topic.
  *
  * - generateSpeech - A function that generates the speech.
- * - SpeechGeneratorInput - The input type for the generateSpeech function.
- * - SpeechGeneratorOutput - The return type for the generateSpeech function.
  */
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
-
-export const SpeechGeneratorInputSchema = z.object({
-  constituency: z.string().describe('The constituency for which the speech is being written.'),
-  topic: z.string().describe('The main topic or theme of the speech (e.g., "inaugurating a new road", "addressing flood issues").'),
-  language: z.enum(['Assamese', 'English']).describe('The language of the speech.'),
-  tone: z.enum(['Inspirational', 'Aggressive', 'Formal', 'Empathetic']).describe('The desired tone of the speech.'),
-});
-export type SpeechGeneratorInput = z.infer<typeof SpeechGeneratorInputSchema>;
-
-export const SpeechGeneratorOutputSchema = z.object({
-  speech: z.string().describe('The generated speech text.'),
-});
-export type SpeechGeneratorOutput = z.infer<typeof SpeechGeneratorOutputSchema>;
+import { SpeechGeneratorInput, SpeechGeneratorOutput, SpeechGeneratorInputSchema, SpeechGeneratorOutputSchema } from '@/ai/schemas/speech-generator-schemas';
 
 export async function generateSpeech(input: SpeechGeneratorInput): Promise<SpeechGeneratorOutput> {
   return speechGeneratorFlow(input);

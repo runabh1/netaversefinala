@@ -6,3 +6,4 @@ import '@/ai/flows/manifesto-generator.ts';
 import '@/ai/flows/news-analyzer.ts';
 import '@/ai/flows/problem-checker.ts';
 import '@/ai/flows/speech-generator.ts';
+import '@/ai/schemas/speech-generator-schemas.ts';
