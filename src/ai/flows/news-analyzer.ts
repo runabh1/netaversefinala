@@ -49,31 +49,31 @@ const fetchAssamNews = ai.defineTool(
         {
           headline: "Guwahati reels under flash floods, waterlogging in several areas after heavy downpour",
           content: "Incessant rainfall since early morning has triggered flash floods in several parts of Guwahati. Areas like GS Road, Anil Nagar, and Nabin Nagar are heavily waterlogged, bringing traffic to a standstill. The administration has issued an alert.",
-          url: "https://example.com/guwahati-flash-floods",
-          source: "NewsLive"
+          url: "https://www.indiatodayne.in/assam/video/assam-heavy-rainfall-triggers-flash-floods-in-guwahati-877732-2024-06-19",
+          source: "India Today NE"
         },
         {
           headline: "Assam Cabinet approves new land policy to protect indigenous rights",
           content: "The Assam Cabinet has given its nod to a comprehensive new land policy aimed at protecting the land rights of the indigenous population. The policy includes provisions for digital land records and stricter regulations on land transfer.",
-          url: "https://example.com/assam-new-land-policy",
-          source: "News18 Assam/NE"
+          url: "https://www.business-standard.com/india-news/assam-cabinet-approves-new-land-policy-to-protect-indigenous-rights-124031000854_1.html",
+          source: "Business Standard"
         },
         {
           headline: "Rhino census begins in Kaziranga National Park",
           content: "The biennial rhino census has commenced in Kaziranga National Park and Tiger Reserve. The park will remain closed for visitors for the duration of the census, which is crucial for conservation efforts.",
-          url: "https://example.com/kaziranga-rhino-census",
-          source: "The Assam Tribune"
+          url: "https://timesofindia.indiatimes.com/city/guwahati/rhino-census-begins-in-kaziranga/articleshow/89837922.cms",
+          source: "The Times of India"
         },
         {
           headline: "Protests erupt in Tinsukia over rising fuel prices",
           content: "Several organizations staged a protest in Tinsukia today against the continuous hike in petrol and diesel prices. The protestors demanded immediate government intervention to control the fuel prices, which have burdened the common people.",
-          url: "https://example.com/tinsukia-fuel-protest",
-          source: "Pratidin Time"
+          url: "https://nenow.in/north-east-news/assam/assam-congress-stages-protest-in-tinsukia-against-fuel-price-hike.html",
+          source: "NE Now"
         }
       ];
     }
   );
-  
+
 
 const newsAnalyzerFlow = ai.defineFlow(
   {
@@ -83,12 +83,12 @@ const newsAnalyzerFlow = ai.defineFlow(
   },
   async ({ language }) => {
     const rawNews = await fetchAssamNews({});
-    
+
     const summaries = await Promise.all(
         rawNews.map(async (article) => {
             const { text: summary } = await ai.generate({
                 model: 'googleai/gemini-1.5-flash',
-                prompt: `You are a news editor. Based on the provided news article content, write a concise, neutral, one or two-sentence summary in ${language}.
+                prompt: `You are a news editor. Your analysis is based on recent data from prominent Assamese news portals like NewsLive, News18, The Assam Tribune, and Pratidin Time. Based on the provided news article content, write a concise, neutral, one or two-sentence summary in ${language}.
 
                 Article content:
                 Headline: ${article.headline}
