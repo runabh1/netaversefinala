@@ -68,6 +68,7 @@ const generatePdf = ai.defineTool({
 
 const manifestoPrompt = ai.definePrompt({
   name: 'manifestoPrompt',
+  model: 'googleai/gemini-1.5-flash',
   tools: [generateManifestoContent, generatePdf],
   input: { schema: GenerateManifestoInputSchema },
   prompt: `You are a political campaign manager. Your task is to generate a 10-page PDF manifesto based on the user's input text.
