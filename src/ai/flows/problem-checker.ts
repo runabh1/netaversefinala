@@ -79,7 +79,7 @@ const problemCheckerFlow = ai.defineFlow(
     }
 
     const { output } = await ai.generate({
-      model: 'googleai/gemini-pro',
+      model: 'googleai/gemini-1.5-flash',
       prompt: `You are an expert political analyst for Assam. Analyze the following news articles for the ${constituency} constituency and identify the key problems being reported. For each distinct problem, provide a title, a detailed description, a severity level (Low, Medium, High), and list the source URLs. Provide the title and description in ${language}.
 
       News Articles:

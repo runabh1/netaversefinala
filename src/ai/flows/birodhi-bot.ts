@@ -39,7 +39,7 @@ const birodhiBotFlow = ai.defineFlow(
   },
   async (input) => {
     const { text: transcription } = await ai.generate({
-      model: 'googleai/gemini-pro',
+      model: 'googleai/gemini-1.5-flash',
       prompt: [
         { text: 'Transcribe the following audio.' },
         { media: { url: input.mediaDataUri } },
@@ -51,7 +51,7 @@ const birodhiBotFlow = ai.defineFlow(
     }
 
     const { output } = await ai.generate({
-        model: 'googleai/gemini-pro',
+        model: 'googleai/gemini-1.5-flash',
         prompt: `You are an expert political analyst. You are given a transcription of a political opponent's speech.
         Your task is to:
         1. Summarize the speech.

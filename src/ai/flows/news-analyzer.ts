@@ -87,7 +87,7 @@ const newsAnalyzerFlow = ai.defineFlow(
     const summaries = await Promise.all(
         rawNews.map(async (article) => {
             const { text: summary } = await ai.generate({
-                model: 'googleai/gemini-pro',
+                model: 'googleai/gemini-1.5-flash',
                 prompt: `Summarize the following news article in one or two sentences in ${language}:\n\nHeadline: ${article.headline}\nContent: ${article.content}`,
             });
             return {
