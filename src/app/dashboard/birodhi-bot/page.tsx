@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label'
 import { Upload, Loader2, Lightbulb, MessageSquareQuote, Twitter } from 'lucide-react'
 import { useToast } from '@/hooks/use-toast'
 import { Separator } from '@/components/ui/separator'
+import { analyzeOpponentMedia } from './actions'
 
 type AnalysisResult = {
   summary: string;
@@ -16,20 +17,23 @@ type AnalysisResult = {
 }
 
 export default function BirodhiBotPage() {
+  const [file, setFile] = useState<File | null>(null)
   const [fileName, setFileName] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const [result, setResult] = useState<AnalysisResult | null>(null)
   const { toast } = useToast()
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    if (event.target.files && event.target.files[0]) {
-      setFileName(event.target.files[0].name)
+    const selectedFile = event.target.files?.[0];
+    if (selectedFile) {
+      setFile(selectedFile);
+      setFileName(selectedFile.name)
       setResult(null)
     }
   }
 
   const handleAnalyze = async () => {
-    if (!fileName) {
+    if (!file) {
       toast({
         title: 'No file selected',
         description: 'Please upload a media file to analyze.',
@@ -41,21 +45,37 @@ export default function BirodhiBotPage() {
     setIsLoading(true)
     setResult(null)
 
-    // Simulate AI processing
-    await new Promise(resolve => setTimeout(resolve, 3000));
-    
-    // Mocked result from the AI flow
-    setResult({
-      summary: "Opponent claimed government inaction on rural roads. They cited examples from the northern district and promised swift action if elected.",
-      counterpoints: "Our administration has already allocated a ₹500 crore budget for rural road development, with 60% of projects in the northern district already underway. This is a baseless accusation ignoring factual data.",
-      draftTweets: `#FactCheck: Opponent's road claims are hollow. Our govt has already invested ₹500 Cr. Progress is happening, not just promises. #AssamDevelopment\n\nমিছা কথাৰ ফুলজাৰি! গাঁৱৰ ৰাস্তাৰ কাৰণে আমাৰ চৰকাৰে ইতিমধ্যে ৫০০ কোটি টকা দিছে। কাম চলি আছে, भाषण নহয়। #vikas`
-    })
+    try {
+        const reader = new FileReader();
+        reader.readAsDataURL(file);
+        reader.onload = async () => {
+            const mediaDataUri = reader.result as string;
+            const analysisResult = await analyzeOpponentMedia({ mediaDataUri });
+            setResult(analysisResult);
+            toast({
+                title: 'Analysis Complete',
+                description: 'Summary, counterpoints, and draft tweets have been generated.',
+            });
+        };
+        reader.onerror = (error) => {
+            console.error('File reading error:', error);
+            toast({
+                title: 'File Read Error',
+                description: 'Could not read the selected file.',
+                variant: 'destructive',
+            });
+        }
+    } catch(error) {
+        console.error('Analysis error:', error);
+        toast({
+            title: 'Analysis Failed',
+            description: 'An error occurred during analysis.',
+            variant: 'destructive',
+        });
+    }
+
 
     setIsLoading(false)
-    toast({
-      title: 'Analysis Complete',
-      description: 'Summary, counterpoints, and draft tweets have been generated.',
-    })
   }
 
   return (
