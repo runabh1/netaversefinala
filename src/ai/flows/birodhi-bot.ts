@@ -1,7 +1,7 @@
 'use server';
 
 /**
- * @fileOverview This file defines the BirodhiBot flow, which transcribes uploaded media, summarizes it, and generates counterpoints with draft tweets in Assamese slang.
+ * @fileOverview This file defines the BirodhiBot flow, which transcribes uploaded media, summarizes it, and generates counterpoints with draft tweets.
  *
  * - birodhiBot - A function that handles the entire process of transcribing, summarizing, and generating counterpoints.
  * - BirodhiBotInput - The input type for the birodhiBot function.
@@ -17,13 +17,14 @@ const BirodhiBotInputSchema = z.object({
     .describe(
       "The media file (audio or video) of the opponent, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
     ),
+  language: z.string().describe("The language for the generated output (e.g., 'Assamese', 'English', 'Hindi')."),
 });
 export type BirodhiBotInput = z.infer<typeof BirodhiBotInputSchema>;
 
 const BirodhiBotOutputSchema = z.object({
   summary: z.string().describe('A summary of the content in the media file.'),
   counterpoints: z.string().describe('Counterpoints to the content in the media file.'),
-  draftTweets: z.string().describe('Draft tweets in Assamese slang.'),
+  draftTweets: z.string().describe('Draft tweets to counter the opponent.'),
 });
 export type BirodhiBotOutput = z.infer<typeof BirodhiBotOutputSchema>;
 
@@ -53,10 +54,11 @@ const birodhiBotFlow = ai.defineFlow(
     const { output } = await ai.generate({
         model: 'googleai/gemini-1.5-flash',
         prompt: `You are an expert political analyst. You are given a transcription of a political opponent's speech.
-        Your task is to:
-        1. Summarize the speech.
-        2. Provide strong counterpoints to the opponent's claims.
-        3. Draft a few tweets in Assamese slang to counter the opponent.
+        Your task is to generate the entire response in the ${input.language} language.
+        
+        1. Summarize the speech in ${input.language}.
+        2. Provide strong counterpoints to the opponent's claims in ${input.language}.
+        3. Draft a few tweets in ${input.language} to counter the opponent. If the language is Assamese, use appropriate slang.
 
         Transcription:
         ${transcription}

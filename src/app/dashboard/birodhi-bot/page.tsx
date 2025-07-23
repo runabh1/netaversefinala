@@ -5,10 +5,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter }
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Upload, Loader2, Lightbulb, MessageSquareQuote, Twitter } from 'lucide-react'
+import { Upload, Loader2, Lightbulb, MessageSquareQuote, Twitter, Languages } from 'lucide-react'
 import { useToast } from '@/hooks/use-toast'
 import { Separator } from '@/components/ui/separator'
 import { analyzeOpponentMedia } from './actions'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 
 type AnalysisResult = {
   summary: string;
@@ -21,6 +22,7 @@ export default function BirodhiBotPage() {
   const [fileName, setFileName] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
   const [result, setResult] = useState<AnalysisResult | null>(null)
+  const [language, setLanguage] = useState('Assamese')
   const { toast } = useToast()
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -50,7 +52,7 @@ export default function BirodhiBotPage() {
         reader.readAsDataURL(file);
         reader.onload = async () => {
             const mediaDataUri = reader.result as string;
-            const analysisResult = await analyzeOpponentMedia({ mediaDataUri });
+            const analysisResult = await analyzeOpponentMedia({ mediaDataUri, language });
             setResult(analysisResult);
             toast({
                 title: 'Analysis Complete',
@@ -87,21 +89,35 @@ export default function BirodhiBotPage() {
       <Card>
         <CardHeader>
           <CardTitle>Upload Media</CardTitle>
-          <CardDescription>Upload an audio or video file of your opponent to begin analysis.</CardDescription>
+          <CardDescription>Upload a media file and select the language for the analysis.</CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-4">
           <div className="grid w-full max-w-sm items-center gap-1.5">
             <Label htmlFor="media-file">Media File</Label>
-            <div className="flex space-x-2">
-              <Input id="media-file" type="file" accept="audio/*,video/*" onChange={handleFileChange} className="cursor-pointer" />
-              <Button onClick={handleAnalyze} disabled={isLoading || !fileName}>
-                {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Upload className="mr-2 h-4 w-4" />}
-                {isLoading ? 'Analyzing...' : 'Analyze'}
-              </Button>
-            </div>
-            {fileName && <p className="text-sm text-muted-foreground mt-2">Selected file: {fileName}</p>}
+            <Input id="media-file" type="file" accept="audio/*,video/*" onChange={handleFileChange} className="cursor-pointer" />
+            {fileName && <p className="text-sm text-muted-foreground mt-1">Selected: {fileName}</p>}
           </div>
+           <div className="grid w-full max-w-sm items-center gap-1.5">
+              <Label>Language</Label>
+              <Select value={language} onValueChange={setLanguage}>
+                <SelectTrigger>
+                  <Languages className="mr-2 h-4 w-4 text-muted-foreground" />
+                  <SelectValue placeholder="Select language" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="Assamese">Assamese</SelectItem>
+                  <SelectItem value="English">English</SelectItem>
+                  <SelectItem value="Hindi">Hindi</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
         </CardContent>
+         <CardFooter>
+          <Button onClick={handleAnalyze} disabled={isLoading || !fileName} className="w-full sm:w-auto">
+            {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Upload className="mr-2 h-4 w-4" />}
+            {isLoading ? 'Analyzing...' : 'Analyze'}
+          </Button>
+        </CardFooter>
       </Card>
       
       {result && (
@@ -120,26 +136,26 @@ export default function BirodhiBotPage() {
               <CardTitle className="flex items-center gap-2"><MessageSquareQuote className="text-accent" /> Counterpoints</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-sm leading-relaxed">{result.counterpoints}</p>
+              <p className="text-sm leading-relaxed whitespace-pre-wrap">{result.counterpoints}</p>
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2"><Twitter className="text-accent" /> Draft Tweets (Assamese Slang)</CardTitle>
+              <CardTitle className="flex items-center gap-2"><Twitter className="text-accent" /> Draft Tweets</CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
-                {result.draftTweets.split('\n\n').map((tweet, index) => (
+                {result.draftTweets.split('\n\n').filter(t => t.trim()).map((tweet, index) => (
                   <div key={index}>
                     <p className="text-sm font-code whitespace-pre-wrap p-4 bg-muted rounded-md">{tweet}</p>
-                    {index < result.draftTweets.split('\n\n').length - 1 && <Separator className="my-4"/>}
+                    {index < result.draftTweets.split('\n\n').filter(t => t.trim()).length - 1 && <Separator className="my-4"/>}
                   </div>
                 ))}
               </div>
             </CardContent>
-            <CardFooter>
-                <Button variant="ghost">Copy Tweets</Button>
+             <CardFooter>
+                <Button variant="ghost" onClick={() => navigator.clipboard.writeText(result.draftTweets)}>Copy Tweets</Button>
             </CardFooter>
           </Card>
         </div>
