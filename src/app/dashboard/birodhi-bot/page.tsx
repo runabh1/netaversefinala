@@ -3,12 +3,12 @@
 import { useState } from 'react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Upload, Loader2, Lightbulb, MessageSquareQuote, Twitter, Languages } from 'lucide-react'
+import { Textarea } from '@/components/ui/textarea'
+import { Loader2, Lightbulb, MessageSquareQuote, Twitter, Languages, Wand2 } from 'lucide-react'
 import { useToast } from '@/hooks/use-toast'
 import { Separator } from '@/components/ui/separator'
-import { analyzeOpponentMedia } from './actions'
+import { analyzeOpponentText } from './actions'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 
 type AnalysisResult = {
@@ -18,27 +18,17 @@ type AnalysisResult = {
 }
 
 export default function BirodhiBotPage() {
-  const [file, setFile] = useState<File | null>(null)
-  const [fileName, setFileName] = useState<string | null>(null)
+  const [opponentText, setOpponentText] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [result, setResult] = useState<AnalysisResult | null>(null)
   const [language, setLanguage] = useState('Assamese')
   const { toast } = useToast()
 
-  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const selectedFile = event.target.files?.[0];
-    if (selectedFile) {
-      setFile(selectedFile);
-      setFileName(selectedFile.name)
-      setResult(null)
-    }
-  }
-
   const handleAnalyze = async () => {
-    if (!file) {
+    if (!opponentText.trim()) {
       toast({
-        title: 'No file selected',
-        description: 'Please upload a media file to analyze.',
+        title: 'No text provided',
+        description: 'Please enter some text to analyze.',
         variant: 'destructive',
       })
       return
@@ -48,25 +38,12 @@ export default function BirodhiBotPage() {
     setResult(null)
 
     try {
-        const reader = new FileReader();
-        reader.readAsDataURL(file);
-        reader.onload = async () => {
-            const mediaDataUri = reader.result as string;
-            const analysisResult = await analyzeOpponentMedia({ mediaDataUri, language });
-            setResult(analysisResult);
-            toast({
-                title: 'Analysis Complete',
-                description: 'Summary, counterpoints, and draft tweets have been generated.',
-            });
-        };
-        reader.onerror = (error) => {
-            console.error('File reading error:', error);
-            toast({
-                title: 'File Read Error',
-                description: 'Could not read the selected file.',
-                variant: 'destructive',
-            });
-        }
+        const analysisResult = await analyzeOpponentText({ opponentText, language });
+        setResult(analysisResult);
+        toast({
+            title: 'Analysis Complete',
+            description: 'Summary, counterpoints, and draft tweets have been generated.',
+        });
     } catch(error) {
         console.error('Analysis error:', error);
         toast({
@@ -84,22 +61,28 @@ export default function BirodhiBotPage() {
     <div className="space-y-6">
       <header>
         <h1 className="text-3xl font-bold font-headline">BirodhiBot™</h1>
-        <p className="text-muted-foreground">Analyze your opponent's media and generate instant counter-narratives.</p>
+        <p className="text-muted-foreground">Analyze your opponent's text and generate instant counter-narratives.</p>
       </header>
       <Card>
         <CardHeader>
-          <CardTitle>Upload Media</CardTitle>
-          <CardDescription>Upload a media file and select the language for the analysis.</CardDescription>
+          <CardTitle>Analyze Opponent's Text</CardTitle>
+          <CardDescription>Paste your opponent's speech, article, or social media post below.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <div className="grid w-full max-w-sm items-center gap-1.5">
-            <Label htmlFor="media-file">Media File</Label>
-            <Input id="media-file" type="file" accept="audio/*,video/*" onChange={handleFileChange} className="cursor-pointer" />
-            {fileName && <p className="text-sm text-muted-foreground mt-1">Selected: {fileName}</p>}
+          <div className="grid w-full gap-1.5">
+            <Label htmlFor="opponent-text">Opponent's Text</Label>
+            <Textarea
+              id="opponent-text"
+              placeholder="Enter the text you want to analyze here..."
+              className="min-h-[150px]"
+              value={opponentText}
+              onChange={(e) => setOpponentText(e.target.value)}
+              disabled={isLoading}
+            />
           </div>
            <div className="grid w-full max-w-sm items-center gap-1.5">
-              <Label>Language</Label>
-              <Select value={language} onValueChange={setLanguage}>
+              <Label>Language for Analysis</Label>
+              <Select value={language} onValueChange={setLanguage} disabled={isLoading}>
                 <SelectTrigger>
                   <Languages className="mr-2 h-4 w-4 text-muted-foreground" />
                   <SelectValue placeholder="Select language" />
@@ -113,9 +96,9 @@ export default function BirodhiBotPage() {
             </div>
         </CardContent>
          <CardFooter>
-          <Button onClick={handleAnalyze} disabled={isLoading || !fileName} className="w-full sm:w-auto">
-            {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Upload className="mr-2 h-4 w-4" />}
-            {isLoading ? 'Analyzing...' : 'Analyze'}
+          <Button onClick={handleAnalyze} disabled={isLoading || !opponentText.trim()} className="w-full sm:w-auto">
+            {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Wand2 className="mr-2 h-4 w-4" />}
+            {isLoading ? 'Analyzing...' : 'Analyze Text'}
           </Button>
         </CardFooter>
       </Card>
