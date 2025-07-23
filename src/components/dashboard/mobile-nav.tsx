@@ -3,13 +3,14 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
-import { BotMessageSquare, FileText, HeartPulse, LayoutDashboard, Mic, Newspaper, Search } from 'lucide-react'
+import { BotMessageSquare, FileText, HeartPulse, LayoutDashboard, Mic, Newspaper, Search, Users } from 'lucide-react'
 
 const navItems = [
   { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
   { href: '/dashboard/lokjan-pulse', icon: HeartPulse, label: 'Pulse' },
   { href: '/dashboard/news-portal', icon: Newspaper, label: 'News' },
   { href: '/dashboard/problem-checker', icon: Search, label: 'Problems' },
+  { href: '/dashboard/scheme-match', icon: Users, label: 'Schemes' },
   { href: '/dashboard/speech-generator', icon: Mic, label: 'Speech' },
   { href: '/dashboard/birodhi-bot', icon: BotMessageSquare, label: 'BirodhiBot' },
 ]

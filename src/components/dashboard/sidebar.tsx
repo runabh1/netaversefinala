@@ -6,13 +6,14 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { Button } from '@/components/ui/button'
 import { Logo } from '@/components/logo'
 import { cn } from '@/lib/utils'
-import { BotMessageSquare, FileText, HeartPulse, LayoutDashboard, Settings, LogOut, Newspaper, Search, Mic } from 'lucide-react'
+import { BotMessageSquare, FileText, HeartPulse, LayoutDashboard, Settings, LogOut, Newspaper, Search, Mic, Users } from 'lucide-react'
 
 const navItems = [
   { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
   { href: '/dashboard/lokjan-pulse', icon: HeartPulse, label: 'LokJan Pulse' },
   { href: '/dashboard/news-portal', icon: Newspaper, label: 'News Portal' },
   { href: '/dashboard/problem-checker', icon: Search, label: 'Problem Checker' },
+  { href: '/dashboard/scheme-match', icon: Users, label: 'SchemeMatch' },
   { href: '/dashboard/speech-generator', icon: Mic, label: 'Speech Generator' },
   { href: '/dashboard/birodhi-bot', icon: BotMessageSquare, label: 'BirodhiBot™' },
   { href: '/dashboard/manifesto-generator', icon: FileText, label: 'Manifesto Gen' },
