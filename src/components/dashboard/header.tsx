@@ -5,6 +5,7 @@ import {
   BotMessageSquare,
   CircleUser,
   FileText,
+  HeartPulse,
   LayoutDashboard,
   Menu,
   Mic,
@@ -56,6 +57,13 @@ export function Header() {
             >
               <LayoutDashboard className="h-5 w-5" />
               Dashboard
+            </Link>
+             <Link
+              href="/dashboard/lokjan-pulse"
+              className="mx-[-0.65rem] flex items-center gap-4 rounded-xl px-3 py-2 text-muted-foreground hover:text-foreground"
+            >
+              <HeartPulse className="h-5 w-5" />
+              LokJan Pulse
             </Link>
              <Link
               href="/dashboard/news-portal"
