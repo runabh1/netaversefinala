@@ -11,7 +11,6 @@ import {
   Mic,
   Newspaper,
   Search,
-  Users,
 } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
@@ -79,13 +78,6 @@ export function Header() {
             >
               <Search className="h-5 w-5" />
               Problem Checker
-            </Link>
-            <Link
-              href="/dashboard/scheme-match"
-              className="mx-[-0.65rem] flex items-center gap-4 rounded-xl px-3 py-2 text-muted-foreground hover:text-foreground"
-            >
-              <Users className="h-5 w-5" />
-              SchemeMatch
             </Link>
              <Link
               href="/dashboard/speech-generator"

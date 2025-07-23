@@ -10,7 +10,6 @@ const navItems = [
   { href: '/dashboard/lokjan-pulse', icon: HeartPulse, label: 'Pulse' },
   { href: '/dashboard/news-portal', icon: Newspaper, label: 'News' },
   { href: '/dashboard/problem-checker', icon: Search, label: 'Problems' },
-  { href: '/dashboard/scheme-match', icon: Users, label: 'Schemes' },
   { href: '/dashboard/speech-generator', icon: Mic, label: 'Speech' },
   { href: '/dashboard/birodhi-bot', icon: BotMessageSquare, label: 'BirodhiBot' },
 ]
