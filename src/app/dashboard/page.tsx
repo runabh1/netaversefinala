@@ -1,11 +1,13 @@
 'use client'
+import { useState } from "react"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
-import { ArrowUpRight, Handshake, IndianRupee, MessageCircleHeart, Users, Newspaper, Search, Mic } from "lucide-react"
+import { ArrowUpRight, Handshake, IndianRupee, MessageCircleHeart, Users, Newspaper, Search, Mic, Edit, Save } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import ProblemChecker from "@/components/dashboard/problem-checker"
+import { Input } from "@/components/ui/input"
+import { useToast } from "@/hooks/use-toast"
 
 const recentActivities = [
   { id: 1, type: "Scheme", description: "New 'Clean Water' initiative launched.", status: "Completed", date: "2 days ago" },
@@ -15,21 +17,78 @@ const recentActivities = [
   { id: 5, type: "Development", description: "Road construction project approved.", status: "New", date: "6 days ago" },
 ]
 
+function EditableCard({ title, icon: Icon, initialValue, initialSubtitle, onSave }: { title: string, icon: React.ElementType, initialValue: number, initialSubtitle: string, onSave: (value: number, subtitle: string) => void }) {
+  const [isEditing, setIsEditing] = useState(false);
+  const [value, setValue] = useState(initialValue);
+  const [subtitle, setSubtitle] = useState(initialSubtitle);
+  const { toast } = useToast();
+
+  const handleSave = () => {
+    onSave(value, subtitle);
+    setIsEditing(false);
+    toast({
+      title: "Saved!",
+      description: `${title} has been updated.`,
+    });
+  };
+
+  return (
+    <Card>
+      <CardHeader className="flex flex-row items-start justify-between pb-2">
+        <CardTitle className="text-sm font-medium">{title}</CardTitle>
+        {isEditing ? (
+          <Button variant="ghost" size="icon" className="h-6 w-6" onClick={handleSave}>
+            <Save className="h-4 w-4 text-primary" />
+          </Button>
+        ) : (
+          <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setIsEditing(true)}>
+            <Edit className="h-4 w-4 text-muted-foreground" />
+          </Button>
+        )}
+      </CardHeader>
+      <CardContent>
+        {isEditing ? (
+          <div className="space-y-2">
+            <Input
+              type="number"
+              className="text-2xl font-bold h-9"
+              value={value}
+              onChange={(e) => setValue(Number(e.target.value))}
+            />
+            <Input
+              type="text"
+              className="text-xs"
+              value={subtitle}
+              onChange={(e) => setSubtitle(e.target.value)}
+            />
+          </div>
+        ) : (
+          <>
+            <div className="text-2xl font-bold">{value}</div>
+            <p className="text-xs text-muted-foreground">{subtitle}</p>
+          </>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+
 export default function Dashboard() {
+  const [schemesData, setSchemesData] = useState({ value: 45, subtitle: "+5 from last month" });
+  const [projectsData, setProjectsData] = useState({ value: 12, subtitle: "3 completed this quarter" });
+  
   return (
     <div className="grid gap-4 md:gap-8 lg:grid-cols-2 xl:grid-cols-3">
       <div className="grid gap-4 md:grid-cols-2 lg:col-span-2 xl:col-span-3">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Total Schemes</CardTitle>
-            <IndianRupee className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">45</div>
-            <p className="text-xs text-muted-foreground">+5 from last month</p>
-          </CardContent>
-        </Card>
-        <Card>
+        <EditableCard
+          title="Total Schemes"
+          icon={IndianRupee}
+          initialValue={schemesData.value}
+          initialSubtitle={schemesData.subtitle}
+          onSave={(value, subtitle) => setSchemesData({ value, subtitle })}
+        />
+         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium">Key Modules</CardTitle>
             <div className="flex -space-x-2">
@@ -43,16 +102,13 @@ export default function Dashboard() {
             <p className="text-xs text-muted-foreground">New AI tools at your disposal</p>
           </CardContent>
         </Card>
-        <Card className="md:col-span-2 lg:col-span-1">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Development Projects</CardTitle>
-            <Handshake className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">12 Active</div>
-            <p className="text-xs text-muted-foreground">3 completed this quarter</p>
-          </CardContent>
-        </Card>
+        <EditableCard
+          title="Development Projects (Active)"
+          icon={Handshake}
+          initialValue={projectsData.value}
+          initialSubtitle={projectsData.subtitle}
+          onSave={(value, subtitle) => setProjectsData({ value, subtitle })}
+        />
       </div>
 
       <div className="xl:col-span-2">
