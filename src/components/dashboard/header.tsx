@@ -106,13 +106,6 @@ export function Header() {
               <BotMessageSquare className="h-5 w-5" />
               BirodhiBot™
             </Link>
-             <Link
-              href="/dashboard/manifesto-generator"
-              className="mx-[-0.65rem] flex items-center gap-4 rounded-xl px-3 py-2 text-muted-foreground hover:text-foreground"
-            >
-              <FileText className="h-5 w-5" />
-              Manifesto Generator
-            </Link>
           </nav>
           <div className="mt-auto">
             <Card>

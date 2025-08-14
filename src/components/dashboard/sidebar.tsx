@@ -15,7 +15,6 @@ const navItems = [
   { href: '/dashboard/problem-checker', icon: Search, label: 'Problem Checker' },
   { href: '/dashboard/speech-generator', icon: Mic, label: 'Speech Generator' },
   { href: '/dashboard/birodhi-bot', icon: BotMessageSquare, label: 'BirodhiBot™' },
-  { href: '/dashboard/manifesto-generator', icon: FileText, label: 'Manifesto Gen' },
 ]
 
 export function Sidebar() {
