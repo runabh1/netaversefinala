@@ -1,4 +1,5 @@
 
+
 'use client';
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -63,14 +64,6 @@ const getStatusColor = (status: AgendaStatus) => {
     }
 }
 
-const pulseItems = [
-    "School inauguration on Monday",
-    "Flood relief distribution completed",
-    "Market prices up 2%",
-    "New health camp announced for Sector 5",
-    "Town hall meeting scheduled for Friday"
-];
-
 export default function Dashboard() {
     const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
     const [isClient, setIsClient] = useState(false);
@@ -90,7 +83,7 @@ export default function Dashboard() {
             title: formData.get('title') as string,
             status: formData.get('status') as AgendaStatus,
         };
-        setAgenda(prev => [...prev, newAgendaItem]);
+        setAgenda(prev => [...prev, newAgendaItem].sort((a,b) => a.time.localeCompare(b.time)));
         setIsDialogOpen(false);
     };
 
@@ -249,16 +242,24 @@ export default function Dashboard() {
 
             {/* Live Pulse Ticker */}
              <Card className="overflow-hidden">
-                <div className="relative flex overflow-x-hidden bg-secondary text-secondary-foreground h-8 items-center">
-                    <div className="animate-marquee whitespace-nowrap flex items-center">
-                        {pulseItems.map((item, i) => (
-                             <span key={i} className="mx-4 text-xs font-medium flex items-center"><Bell className="h-3 w-3 mr-2 text-primary" />{item}</span>
-                        ))}
+                <div className="relative flex h-8 items-center overflow-x-hidden bg-secondary text-secondary-foreground">
+                    <div className="animate-marquee flex min-w-full shrink-0 items-center justify-around">
+                        {todaysAgenda.length > 0 ? (
+                            todaysAgenda.map((item, i) => (
+                                 <span key={i} className="mx-4 text-xs font-medium flex items-center"><Bell className="h-3 w-3 mr-2 text-primary" />{item.title} at {item.time}</span>
+                            ))
+                        ) : (
+                             <span className="mx-4 text-xs font-medium">No items on agenda for today.</span>
+                        )}
                     </div>
-                     <div className="absolute top-0 animate-marquee2 whitespace-nowrap flex items-center">
-                        {pulseItems.map((item, i) => (
-                           <span key={i} className="mx-4 text-xs font-medium flex items-center"><Bell className="h-3 w-3 mr-2 text-primary" />{item}</span>
-                        ))}
+                     <div className="animate-marquee2 absolute flex min-w-full shrink-0 items-center justify-around">
+                        {todaysAgenda.length > 0 ? (
+                            todaysAgenda.map((item, i) => (
+                               <span key={i} className="mx-4 text-xs font-medium flex items-center"><Bell className="h-3 w-3 mr-2 text-primary" />{item.title} at {item.time}</span>
+                            ))
+                        ) : (
+                            <span className="mx-4 text-xs font-medium">No items on agenda for today.</span>
+                        )}
                     </div>
                 </div>
             </Card>
