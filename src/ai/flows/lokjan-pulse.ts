@@ -22,7 +22,7 @@ const analyzeSentimentTool = ai.defineTool(
     },
     async ({ text }) => {
         const { output } = await ai.generate({
-            model: 'googleai/gemini-1.5-flash',
+            model: 'googleai/gemini-1.5-pro',
             prompt: `Analyze the sentiment of the following text. Classify it as "Positive", "Negative", or "Neutral".
             Text: "${text}"`,
             output: {
