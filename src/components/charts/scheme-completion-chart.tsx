@@ -2,7 +2,7 @@
 "use client"
 
 import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip } from "recharts"
-import { ChartTooltipContent } from "@/components/ui/chart"
+import { ChartContainer, ChartTooltipContent } from "@/components/ui/chart"
 
 const data = [
   { name: "Jan", completed: 8 },
@@ -13,30 +13,39 @@ const data = [
   { name: "Jun", completed: 18 },
 ]
 
+const chartConfig = {
+  completed: {
+    label: "Completed",
+    color: "hsl(var(--primary))",
+  },
+}
+
 export function SchemeCompletionChart() {
   return (
-    <ResponsiveContainer width="100%" height={200}>
-      <BarChart data={data}>
-        <XAxis
-          dataKey="name"
-          stroke="#888888"
-          fontSize={12}
-          tickLine={false}
-          axisLine={false}
-        />
-        <YAxis
-          stroke="#888888"
-          fontSize={12}
-          tickLine={false}
-          axisLine={false}
-          tickFormatter={(value) => `${value}`}
-        />
-        <Tooltip
-            cursor={{fill: 'hsl(var(--muted))'}}
-            content={<ChartTooltipContent />}
-        />
-        <Bar dataKey="completed" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
-      </BarChart>
-    </ResponsiveContainer>
+    <ChartContainer config={chartConfig} className="w-full h-[200px]">
+        <ResponsiveContainer width="100%" height={200}>
+        <BarChart data={data}>
+            <XAxis
+            dataKey="name"
+            stroke="#888888"
+            fontSize={12}
+            tickLine={false}
+            axisLine={false}
+            />
+            <YAxis
+            stroke="#888888"
+            fontSize={12}
+            tickLine={false}
+            axisLine={false}
+            tickFormatter={(value) => `${value}`}
+            />
+            <Tooltip
+                cursor={{fill: 'hsl(var(--muted))'}}
+                content={<ChartTooltipContent />}
+            />
+            <Bar dataKey="completed" fill="var(--color-completed)" radius={[4, 4, 0, 0]} />
+        </BarChart>
+        </ResponsiveContainer>
+    </ChartContainer>
   )
 }
