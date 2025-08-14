@@ -37,10 +37,11 @@ const pulseItems = [
 ];
 
 export default function Dashboard() {
-    const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
+    const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
+    const [isClient, setIsClient] = useState(false);
 
     useEffect(() => {
-        setSelectedDate(new Date());
+        setIsClient(true);
     }, []);
 
     return (
@@ -109,7 +110,7 @@ export default function Dashboard() {
                         <CardTitle>Meetings & Calendar</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <Calendar
+                        {isClient && <Calendar
                             mode="single"
                             selected={selectedDate}
                             onSelect={setSelectedDate}
@@ -118,7 +119,7 @@ export default function Dashboard() {
                                 day_selected: "bg-primary text-primary-foreground hover:bg-primary/90",
                                 day_today: "bg-accent text-accent-foreground"
                             }}
-                        />
+                        />}
                          <div className="mt-4 space-y-2 text-sm">
                             <h3 className="font-semibold">Today's Agenda:</h3>
                             <div className="flex items-center gap-2 p-2 bg-muted rounded-md">
