@@ -11,6 +11,7 @@ import { useToast } from '@/hooks/use-toast'
 import { Separator } from '@/components/ui/separator'
 import { analyzeOpponentText } from './actions'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { ToastAction } from '@/components/ui/toast'
 
 type AnalysisResult = {
   rebuttal: string;
@@ -51,14 +52,16 @@ export default function BirodhiBotPage() {
         if (errorMessage.includes('503') || errorMessage.includes('overloaded')) {
             toast({
                 title: 'AI Service Unavailable',
-                description: 'The AI model is currently overloaded. Please try again in a few moments.',
+                description: 'The AI model is currently overloaded. Please try again.',
                 variant: 'destructive',
+                action: <ToastAction altText="Retry" onClick={handleAnalyze}>Retry</ToastAction>,
             });
         } else {
             toast({
                 title: 'Analysis Failed',
                 description: 'An error occurred during analysis.',
                 variant: 'destructive',
+                action: <ToastAction altText="Retry" onClick={handleAnalyze}>Retry</ToastAction>,
             });
         }
     }
