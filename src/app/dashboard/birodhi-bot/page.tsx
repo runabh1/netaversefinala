@@ -1,3 +1,4 @@
+
 'use client'
 
 import { useState } from 'react'
@@ -44,13 +45,22 @@ export default function BirodhiBotPage() {
             title: 'Rebuttal Ready',
             description: 'Your response has been generated.',
         });
-    } catch(error) {
+    } catch(error: any) {
         console.error('Analysis error:', error);
-        toast({
-            title: 'Analysis Failed',
-            description: 'An error occurred during analysis.',
-            variant: 'destructive',
-        });
+        const errorMessage = error.message || '';
+        if (errorMessage.includes('503') || errorMessage.includes('overloaded')) {
+            toast({
+                title: 'AI Service Unavailable',
+                description: 'The AI model is currently overloaded. Please try again in a few moments.',
+                variant: 'destructive',
+            });
+        } else {
+            toast({
+                title: 'Analysis Failed',
+                description: 'An error occurred during analysis.',
+                variant: 'destructive',
+            });
+        }
     }
 
 
