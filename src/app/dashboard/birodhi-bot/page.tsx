@@ -12,8 +12,8 @@ import { analyzeOpponentText } from './actions'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 
 type AnalysisResult = {
-  summary: string;
-  counterpoints: string;
+  rebuttal: string;
+  talkingPoints: string;
   draftTweets: string;
 }
 
@@ -41,8 +41,8 @@ export default function BirodhiBotPage() {
         const analysisResult = await analyzeOpponentText({ opponentText, language });
         setResult(analysisResult);
         toast({
-            title: 'Analysis Complete',
-            description: 'Summary, counterpoints, and draft tweets have been generated.',
+            title: 'Rebuttal Ready',
+            description: 'Your response has been generated.',
         });
     } catch(error) {
         console.error('Analysis error:', error);
@@ -61,11 +61,11 @@ export default function BirodhiBotPage() {
     <div className="space-y-6">
       <header>
         <h1 className="text-3xl font-bold font-headline">BirodhiBot™</h1>
-        <p className="text-muted-foreground">Analyze your opponent's text and generate instant counter-narratives.</p>
+        <p className="text-muted-foreground">Analyze your opponent's text and generate an instant, powerful rebuttal.</p>
       </header>
       <Card>
         <CardHeader>
-          <CardTitle>Analyze Opponent's Text</CardTitle>
+          <CardTitle>Generate Rebuttal</CardTitle>
           <CardDescription>Paste your opponent's speech, article, or social media post below.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -73,7 +73,7 @@ export default function BirodhiBotPage() {
             <Label htmlFor="opponent-text">Opponent's Text</Label>
             <Textarea
               id="opponent-text"
-              placeholder="Enter the text you want to analyze here..."
+              placeholder="Enter the text you want to dismantle here..."
               className="min-h-[150px]"
               value={opponentText}
               onChange={(e) => setOpponentText(e.target.value)}
@@ -81,7 +81,7 @@ export default function BirodhiBotPage() {
             />
           </div>
            <div className="grid w-full max-w-sm items-center gap-1.5">
-              <Label>Language for Analysis</Label>
+              <Label>Language for Rebuttal</Label>
               <Select value={language} onValueChange={setLanguage} disabled={isLoading}>
                 <SelectTrigger>
                   <Languages className="mr-2 h-4 w-4 text-muted-foreground" />
@@ -98,7 +98,7 @@ export default function BirodhiBotPage() {
          <CardFooter>
           <Button onClick={handleAnalyze} disabled={isLoading || !opponentText.trim()} className="w-full sm:w-auto">
             {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Wand2 className="mr-2 h-4 w-4" />}
-            {isLoading ? 'Analyzing...' : 'Analyze Text'}
+            {isLoading ? 'Generating...' : 'Generate Rebuttal'}
           </Button>
         </CardFooter>
       </Card>
@@ -107,19 +107,19 @@ export default function BirodhiBotPage() {
         <div className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2"><Lightbulb className="text-accent" /> Summary</CardTitle>
+              <CardTitle className="flex items-center gap-2"><Lightbulb className="text-accent" /> Main Rebuttal</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-sm leading-relaxed">{result.summary}</p>
+              <p className="text-sm leading-relaxed whitespace-pre-wrap">{result.rebuttal}</p>
             </CardContent>
           </Card>
           
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2"><MessageSquareQuote className="text-accent" /> Counterpoints</CardTitle>
+              <CardTitle className="flex items-center gap-2"><MessageSquareQuote className="text-accent" /> Talking Points</CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-sm leading-relaxed whitespace-pre-wrap">{result.counterpoints}</p>
+              <p className="text-sm leading-relaxed whitespace-pre-wrap">{result.talkingPoints}</p>
             </CardContent>
           </Card>
 

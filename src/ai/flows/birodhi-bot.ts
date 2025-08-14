@@ -1,9 +1,9 @@
 'use server';
 
 /**
- * @fileOverview This file defines the BirodhiBot flow, which analyzes opponent's text, summarizes it, and generates counterpoints with draft tweets.
+ * @fileOverview This file defines the BirodhiBot flow, which analyzes opponent's text and generates a powerful rebuttal.
  *
- * - birodhiBot - A function that handles the entire process of analyzing, summarizing, and generating counterpoints.
+ * - birodhiBot - A function that handles the analysis and rebuttal generation.
  * - BirodhiBotInput - The input type for the birodhiBot function.
  * - BirodhiBotOutput - The return type for the birodhiBot function.
  */
@@ -22,8 +22,8 @@ const BirodhiBotInputSchema = z.object({
 export type BirodhiBotInput = z.infer<typeof BirodhiBotInputSchema>;
 
 const BirodhiBotOutputSchema = z.object({
-  summary: z.string().describe('A summary of the provided text.'),
-  counterpoints: z.string().describe('Counterpoints to the arguments in the text.'),
+  rebuttal: z.string().describe('The main, powerful rebuttal to the opponent\'s statement.'),
+  talkingPoints: z.string().describe('Key talking points derived from the rebuttal.'),
   draftTweets: z.string().describe('Draft tweets to counter the opponent.'),
 });
 export type BirodhiBotOutput = z.infer<typeof BirodhiBotOutputSchema>;
@@ -42,18 +42,30 @@ const birodhiBotFlow = ai.defineFlow(
     
     const { output } = await ai.generate({
         model: 'googleai/gemini-1.5-flash',
-        prompt: `You are an expert political analyst. You are given text from a political opponent.
-        Your task is to generate the entire response in the ${input.language} language.
+        prompt: `You are a sharp, ruthless, and witty political strategist. Your task is to craft a devastating reply to a political opponent's statement in ${input.language}. The goal is not just to counter, but to completely dismantle their argument and leave them with no credible response.
+
+        Analyze the opponent's text for weaknesses, logical fallacies, hypocrisy, and any available public information that contradicts them.
         
-        1. Summarize the provided text in ${input.language}.
-        2. Provide strong counterpoints to the opponent's claims in ${input.language}.
-        3. Draft a few tweets in ${input.language} to counter the opponent. If the language is Assamese, use appropriate slang.
+        Example Scenario:
+        - My Name: Rahul Gandhi
+        - Opponent: Himanta Biswa Sarma
+        - Opponent's Statement: "The Congress party is corrupt and has done nothing for decades."
+        - Your Reply should be a powerful counter that exposes the opponent's own political history, switching parties, and any past controversial statements or actions, rendering their attack ineffective.
+
+        Now, apply this logic to the provided text.
+
+        1.  **Main Rebuttal:** Write a single, powerful, and "savage" rebuttal in ${input.language}. It should be articulate, fact-based (where possible), and rhetorically brilliant.
+        2.  **Talking Points:** Extract 3-4 key talking points from the rebuttal.
+        3.  **Draft Tweets:** Create a few short, hard-hitting tweets in ${input.language}. If the language is Assamese, use appropriate and impactful slang.
 
         Opponent's Text:
         ${input.opponentText}
         `,
         output: {
             schema: BirodhiBotOutputSchema
+        },
+        config: {
+            temperature: 0.7, // For creative and sharp responses
         }
     });
 
