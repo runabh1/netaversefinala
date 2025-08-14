@@ -68,7 +68,8 @@ export default function Dashboard() {
     const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
     const [isClient, setIsClient] = useState(false);
     const [agenda, setAgenda] = useState<AgendaItem[]>(initialAgenda);
-    const [isDialogOpen, setIsDialogOpen] = useState(false);
+    const [isAgendaDialogOpen, setIsAgendaDialogOpen] = useState(false);
+    const [isSchemeDialogOpen, setIsSchemeDialogOpen] = useState(false);
 
     useEffect(() => {
         setIsClient(true);
@@ -84,7 +85,13 @@ export default function Dashboard() {
             status: formData.get('status') as AgendaStatus,
         };
         setAgenda(prev => [...prev, newAgendaItem].sort((a,b) => a.time.localeCompare(b.time)));
-        setIsDialogOpen(false);
+        setIsAgendaDialogOpen(false);
+    };
+
+    const handleAddScheme = (event: React.FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        // Handle adding scheme logic here
+        setIsSchemeDialogOpen(false);
     };
 
     const todaysAgenda = agenda
@@ -104,11 +111,92 @@ export default function Dashboard() {
                         <p className="text-xs text-muted-foreground">Guwahati Constituency</p>
                     </div>
                     <div className="flex flex-col sm:flex-row gap-2">
-                        <Button size="sm"><Plus className="mr-1 h-4 w-4" /> Scheme</Button>
-                        <Button size="sm" variant="secondary"><CalendarIcon className="mr-1 h-4 w-4" /> Meeting</Button>
+                         <Dialog open={isSchemeDialogOpen} onOpenChange={setIsSchemeDialogOpen}>
+                            <DialogTrigger asChild>
+                                <Button size="sm"><Plus className="mr-1 h-4 w-4" /> Scheme</Button>
+                            </DialogTrigger>
+                            <DialogContent className="sm:max-w-[425px]">
+                                <DialogHeader>
+                                    <DialogTitle>Add New Scheme</DialogTitle>
+                                    <DialogDescription>
+                                        Enter the details for the new scheme.
+                                    </DialogDescription>
+                                </DialogHeader>
+                                <form onSubmit={handleAddScheme}>
+                                    <div className="grid gap-4 py-4">
+                                        <div className="grid grid-cols-4 items-center gap-4">
+                                            <Label htmlFor="scheme-name" className="text-right">Name</Label>
+                                            <Input id="scheme-name" name="scheme-name" required className="col-span-3" />
+                                        </div>
+                                        <div className="grid grid-cols-4 items-center gap-4">
+                                            <Label htmlFor="budget" className="text-right">Budget</Label>
+                                            <Input id="budget" name="budget" type="number" required className="col-span-3" />
+                                        </div>
+                                        <div className="grid grid-cols-4 items-center gap-4">
+                                            <Label htmlFor="status" className="text-right">Status</Label>
+                                            <Select name="status" defaultValue="Pending">
+                                                <SelectTrigger className="col-span-3">
+                                                    <SelectValue placeholder="Select status" />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value="Pending">Pending</SelectItem>
+                                                    <SelectItem value="In Progress">In Progress</SelectItem>
+                                                    <SelectItem value="Completed">Completed</SelectItem>
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
+                                    </div>
+                                    <DialogFooter>
+                                        <Button type="submit">Add Scheme</Button>
+                                    </DialogFooter>
+                                </form>
+                            </DialogContent>
+                        </Dialog>
+
+                        <Dialog open={isAgendaDialogOpen} onOpenChange={setIsAgendaDialogOpen}>
+                            <DialogTrigger asChild>
+                                <Button size="sm" variant="secondary"><CalendarIcon className="mr-1 h-4 w-4" /> Meeting</Button>
+                            </DialogTrigger>
+                             <DialogContent className="sm:max-w-[425px]">
+                                <DialogHeader>
+                                    <DialogTitle>Add to Agenda</DialogTitle>
+                                    <DialogDescription>
+                                        Add a new event or meeting for {selectedDate ? format(selectedDate, 'PPP') : 'today'}.
+                                    </DialogDescription>
+                                </DialogHeader>
+                                <form onSubmit={handleAddAgenda}>
+                                    <div className="grid gap-4 py-4">
+                                        <div className="grid grid-cols-4 items-center gap-4">
+                                            <Label htmlFor="time" className="text-right">Time</Label>
+                                            <Input id="time" name="time" type="time" required className="col-span-3" />
+                                        </div>
+                                        <div className="grid grid-cols-4 items-center gap-4">
+                                            <Label htmlFor="title" className="text-right">Title</Label>
+                                            <Input id="title" name="title" required className="col-span-3" />
+                                        </div>
+                                        <div className="grid grid-cols-4 items-center gap-4">
+                                            <Label htmlFor="status" className="text-right">Status</Label>
+                                            <Select name="status" defaultValue="Confirmed">
+                                                <SelectTrigger className="col-span-3">
+                                                    <SelectValue placeholder="Select status" />
+                                                </SelectTrigger>
+                                                <SelectContent>
+                                                    <SelectItem value="Confirmed">Confirmed</SelectItem>
+                                                    <SelectItem value="Tentative">Tentative</SelectItem>
+                                                    <SelectItem value="Urgent">Urgent</SelectItem>
+                                                </SelectContent>
+                                            </Select>
+                                        </div>
+                                    </div>
+                                    <DialogFooter>
+                                        <Button type="submit">Add Agenda</Button>
+                                    </DialogFooter>
+                                </form>
+                            </DialogContent>
+                        </Dialog>
                     </div>
                 </CardHeader>
-            </Card>
+            </Card>>
 
             {/* Main Content Grid */}
              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
@@ -159,12 +247,13 @@ export default function Dashboard() {
                                     selected={selectedDate}
                                     onSelect={setSelectedDate}
                                     className="rounded-md border"
+                                    classNames={{ day: 'font-bold h-9 w-9 p-0', cell: 'h-9 w-9 text-center p-0 relative', head_cell: 'text-muted-foreground rounded-md w-9 font-normal text-[0.8rem]' }}
                                 />}
                             </div>
                             <div className="space-y-2 text-sm flex-1 pt-2 md:pt-0">
                                 <div className="flex justify-between items-center mb-1">
                                     <h3 className="font-semibold text-xs">Today's Agenda:</h3>
-                                    <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+                                    <Dialog open={isAgendaDialogOpen} onOpenChange={setIsAgendaDialogOpen}>
                                         <DialogTrigger asChild>
                                             <Button variant="ghost" size="icon" className="h-6 w-6">
                                                 <PlusCircle className="h-4 w-4" />
