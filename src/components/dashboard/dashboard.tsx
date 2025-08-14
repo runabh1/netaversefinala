@@ -105,59 +105,62 @@ export default function Dashboard() {
             </div>
 
             {/* Middle Section */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                <Card className="lg:col-span-2">
-                    <CardHeader>
-                        <CardTitle>Meetings & Calendar</CardTitle>
-                    </CardHeader>
-                    <CardContent>
-                        {isClient && <Calendar
-                            mode="single"
-                            selected={selectedDate}
-                            onSelect={setSelectedDate}
-                            className="rounded-md border p-0"
-                            classNames={{
-                                day_selected: "bg-primary text-primary-foreground hover:bg-primary/90 focus:bg-primary focus:text-primary-foreground",
-                                day_today: "bg-accent text-accent-foreground"
-                            }}
-                        />}
-                         <div className="mt-4 space-y-2 text-sm">
-                            <h3 className="font-semibold">Today's Agenda:</h3>
-                            <div className="flex items-center gap-2 p-2 bg-muted rounded-md">
-                                <div className="h-2 w-2 rounded-full bg-green-500 shrink-0"></div>
-                                <p className="flex-1">10:00 AM - Inauguration Event</p>
-                                <p className="text-muted-foreground">Confirmed</p>
-                            </div>
-                            <div className="flex items-center gap-2 p-2 bg-muted rounded-md">
-                               <div className="h-2 w-2 rounded-full bg-yellow-500 shrink-0"></div>
-                                <p className="flex-1">02:00 PM - Meeting with Ward Committee</p>
-                                <p className="text-muted-foreground">Tentative</p>
-                            </div>
-                             <div className="flex items-center gap-2 p-2 bg-muted rounded-md">
-                               <div className="h-2 w-2 rounded-full bg-red-500 shrink-0"></div>
-                                <p className="flex-1">05:00 PM - Discuss Flood Relief Plan</p>
-                                <p className="text-muted-foreground">Urgent</p>
-                            </div>
-                        </div>
-                    </CardContent>
-                </Card>
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Top 3 Urgent Issues</CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                        {priorityIssues.map((issue, index) => (
-                            <div key={index} className="flex items-start gap-3">
-                                <div className={`mt-1.5 h-3 w-3 rounded-full shrink-0 ${getPriorityColor(issue.priority)}`}></div>
-                                <div>
-                                    <p className="font-semibold leading-tight">{issue.title}</p>
-                                    <p className="text-xs text-muted-foreground">{issue.priority} Priority</p>
+            <div className="flex justify-center">
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 w-full">
+                    <Card className="lg:col-span-2">
+                        <CardHeader>
+                            <CardTitle>Meetings & Calendar</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                            {isClient && <Calendar
+                                mode="single"
+                                selected={selectedDate}
+                                onSelect={setSelectedDate}
+                                className="rounded-md border p-0"
+                                classNames={{
+                                    day_selected: "bg-primary text-primary-foreground hover:bg-primary/90 focus:bg-primary focus:text-primary-foreground",
+                                    day_today: "bg-accent text-accent-foreground"
+                                }}
+                            />}
+                             <div className="mt-4 space-y-2 text-sm">
+                                <h3 className="font-semibold">Today's Agenda:</h3>
+                                <div className="flex items-center gap-2 p-2 bg-muted rounded-md">
+                                    <div className="h-2 w-2 rounded-full bg-green-500 shrink-0"></div>
+                                    <p className="flex-1">10:00 AM - Inauguration Event</p>
+                                    <p className="text-muted-foreground">Confirmed</p>
+                                </div>
+                                <div className="flex items-center gap-2 p-2 bg-muted rounded-md">
+                                   <div className="h-2 w-2 rounded-full bg-yellow-500 shrink-0"></div>
+                                    <p className="flex-1">02:00 PM - Meeting with Ward Committee</p>
+                                    <p className="text-muted-foreground">Tentative</p>
+                                </div>
+                                 <div className="flex items-center gap-2 p-2 bg-muted rounded-md">
+                                   <div className="h-2 w-2 rounded-full bg-red-500 shrink-0"></div>
+                                    <p className="flex-1">05:00 PM - Discuss Flood Relief Plan</p>
+                                    <p className="text-muted-foreground">Urgent</p>
                                 </div>
                             </div>
-                        ))}
-                    </CardContent>
-                </Card>
+                        </CardContent>
+                    </Card>
+                    <Card>
+                        <CardHeader>
+                            <CardTitle>Top 3 Urgent Issues</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                            {priorityIssues.map((issue, index) => (
+                                <div key={index} className="flex items-start gap-3">
+                                    <div className={`mt-1.5 h-3 w-3 rounded-full shrink-0 ${getPriorityColor(issue.priority)}`}></div>
+                                    <div>
+                                        <p className="font-semibold leading-tight">{issue.title}</p>
+                                        <p className="text-xs text-muted-foreground">{issue.priority} Priority</p>
+                                    </div>
+                                </div>
+                            ))}
+                        </CardContent>
+                    </Card>
+                </div>
             </div>
+
 
             {/* Bottom Section */}
             <Card className="overflow-hidden">
@@ -209,5 +212,3 @@ export default function Dashboard() {
         </div>
     );
 }
-
-    
