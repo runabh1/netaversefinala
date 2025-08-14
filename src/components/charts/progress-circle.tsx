@@ -1,12 +1,13 @@
 
 import * as React from "react"
+import { cn } from "@/lib/utils";
 
 export function ProgressCircle({ value, className }: { value: number, className?: string }) {
     const r = 54;
     const circ = 2 * Math.PI * r;
     const strokePct = ((100 - value) * circ) / 100;
     return (
-        <div className="relative h-24 w-24">
+        <div className={cn("relative h-24 w-24", className)}>
             <svg className="h-full w-full" viewBox="0 0 120 120">
                 <circle
                     className="text-muted"
