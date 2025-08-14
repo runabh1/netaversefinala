@@ -40,41 +40,53 @@ const birodhiBotFlow = ai.defineFlow(
     outputSchema: BirodhiBotOutputSchema,
   },
   async (input) => {
-    
-    const { output } = await ai.generate({
-        model: 'googleai/gemini-1.5-flash',
-        prompt: `You are a sharp, ruthless, and witty political strategist for a senior Indian politician. Your task is to craft a devastating reply to a political opponent's statement in ${input.language}. The goal is not just to counter, but to completely dismantle their argument and leave them with no credible response.
+    try {
+      const { output } = await ai.generate({
+          model: 'googleai/gemini-1.5-flash',
+          prompt: `You are a sharp, ruthless, and witty political strategist for a senior Indian politician. Your task is to craft a devastating reply to a political opponent's statement in ${input.language}. The goal is not just to counter, but to completely dismantle their argument and leave them with no credible response.
 
-        **Analyze the opponent's text for weaknesses, logical fallacies, hypocrisy, and any available public information that contradicts them. Focus ONLY on the provided text.**
+          **Analyze the opponent's text for weaknesses, logical fallacies, hypocrisy, and any available public information that contradicts them. Focus ONLY on the provided text.**
 
-        **Example Scenario:**
-        - The Opponent's Statement is: "The previous government was corrupt and did nothing for decades."
-        - Your Reply Strategy: A powerful counter that exposes the opponent's own political history, such as switching parties, and any past controversial statements or actions, thus rendering their attack ineffective and hypocritical.
+          **Example Scenario:**
+          - An opponent states: "The previous government was corrupt and did nothing for decades."
+          - Your Reply Strategy: A powerful counter that exposes the opponent's own political history, such as switching parties, and any past controversial statements or actions, thus rendering their attack ineffective and hypocritical.
 
-        **Now, apply this exact logic to the opponent's text provided below.**
+          **Now, apply this exact logic to the opponent's text provided below.**
 
-        **Your Tasks:**
-        1.  **Main Rebuttal:** Write a single, powerful, and "savage" rebuttal in ${input.language}. It must be articulate, fact-based where possible from the provided text, and rhetorically brilliant. Directly address and dismantle the opponent's points.
-        2.  **Talking Points:** Extract 3-4 key talking points from your rebuttal. These should be concise and hard-hitting. Format them as a single block of text, with each point on a new line.
-        3.  **Draft Tweets:** Create a few short, hard-hitting tweets in ${input.language}. If the language is Assamese, use appropriate and impactful local slang. Format them as a single block of text, with each tweet separated by a blank line.
+          **Your Tasks:**
+          1.  **Main Rebuttal:** Write a single, powerful, and "savage" rebuttal in ${input.language}. It must be articulate, fact-based where possible from the provided text, and rhetorically brilliant. Directly address and dismantle the opponent's points.
+          2.  **Talking Points:** Extract 3-4 key talking points from your rebuttal. These should be concise and hard-hitting. Format them as a single block of text, with each point on a new line.
+          3.  **Draft Tweets:** Create a few short, hard-hitting tweets in ${input.language}. If the language is Assamese, use appropriate and impactful local slang. Format them as a single block of text, with each tweet separated by a blank line.
 
-        **Opponent's Text to Analyze:**
-        \`\`\`
-        ${input.opponentText}
-        \`\`\`
-        `,
-        output: {
-            schema: BirodhiBotOutputSchema
-        },
-        config: {
-            temperature: 0.7, // For creative and sharp responses
+          **Opponent's Text to Analyze:**
+          \`\`\`
+          ${input.opponentText}
+          \`\`\`
+          `,
+          output: {
+              schema: BirodhiBotOutputSchema
+          },
+          config: {
+              temperature: 0.7, // For creative and sharp responses
+          }
+      });
+
+      if (!output) {
+          throw new Error("Failed to generate analysis.");
+      }
+
+      return output;
+    } catch (error: any) {
+        const errorMessage = error.message || '';
+        if (errorMessage.includes('503') || errorMessage.includes('overloaded')) {
+             return {
+                rebuttal: "The AI model is currently overloaded with requests. Please try again in a moment.",
+                talkingPoints: "Service temporarily unavailable.",
+                draftTweets: "Service temporarily unavailable."
+            };
         }
-    });
-
-    if (!output) {
-        throw new Error("Failed to generate analysis.");
+        // Re-throw other errors
+        throw error;
     }
-
-    return output;
   }
 );
