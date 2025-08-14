@@ -21,7 +21,9 @@ const fetchConstituencyNews = ai.defineTool(
         if (!apiKey) {
           throw new Error('NEWS_API_KEY is not defined in the environment.');
         }
-        const url = `https://newsapi.org/v2/everything?q=${encodeURIComponent(constituency)}&language=en&sortBy=publishedAt&apiKey=${apiKey}&pageSize=5`;
+        // Make the query more specific by adding "news" and using the constituency name as a phrase.
+        const query = `"${constituency}" news`;
+        const url = `https://newsapi.org/v2/everything?q=${encodeURIComponent(query)}&language=en&sortBy=publishedAt&apiKey=${apiKey}&pageSize=10`;
         const response = await fetch(url);
         if (!response.ok) {
             console.error(`News API error: ${response.status} ${response.statusText}`);
@@ -35,12 +37,21 @@ const fetchConstituencyNews = ai.defineTool(
             console.error(`News API error: ${data.message}`);
             return [];
         }
-
-        return (data.articles || []).map((article: any) => ({
-          headline: article.title || '',
-          content: article.description || article.content || '',
-          url: article.url || '',
-        })).filter((article: any) => article.headline && article.url && article.content);
+        
+        // Filter articles to ensure they are highly relevant to the constituency.
+        return (data.articles || [])
+          .map((article: any) => ({
+            headline: article.title || '',
+            content: article.description || article.content || '',
+            url: article.url || '',
+          }))
+          .filter((article: any) => 
+              article.headline && 
+              article.url && 
+              article.content &&
+              (article.headline.toLowerCase().includes(constituency.toLowerCase()) || 
+               article.content.toLowerCase().includes(constituency.toLowerCase()))
+          ).slice(0, 5); // Limit to the top 5 most relevant articles
         
       } catch (error) {
         console.error(`Failed to fetch news for ${constituency}:`, error);
@@ -87,14 +98,14 @@ const constituencyPulseFlow = ai.defineFlow(
         constituency: constituencyName,
         date: todayDate,
         issues: [],
-        overall_sentiment_summary: "No recent news found to analyze.",
+        overall_sentiment_summary: "No recent news found to analyze for this specific constituency.",
       };
     }
 
     const { output } = await ai.generate({
       model: 'googleai/gemini-1.5-pro',
       prompt: `You are an AI assistant for a politician’s Constituency AI Pulseboard. 
-Your task is to take the following news data for the constituency "${constituencyName}" on date ${todayDate} and produce a clear, actionable report.
+Your task is to take the following news data, which is ONLY for the constituency "${constituencyName}", on date ${todayDate} and produce a clear, actionable report. Do not include information that is not about ${constituencyName}.
 
 For each news item, do the following:
 1. Summarize the news in 1-2 sentences.
