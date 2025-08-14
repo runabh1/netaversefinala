@@ -20,7 +20,7 @@ import {
 const fetchAssamNews = ai.defineTool(
     {
       name: 'fetchAssamNews',
-      description: 'Fetches recent news articles related to Assam from sources like NewsLive and News18.',
+      description: 'Fetches recent news articles related to Assam from a live news API.',
       inputSchema: z.object({}),
       outputSchema: z.array(z.object({
           headline: z.string(),
@@ -30,33 +30,37 @@ const fetchAssamNews = ai.defineTool(
       })),
     },
     async () => {
-      // MOCKED NEWS DATA - To make this real-time, replace this with a call to a live news API.
-      return [
-        {
-          headline: "Guwahati reels under flash floods, waterlogging in several areas after heavy downpour",
-          content: "Incessant rainfall since early morning has triggered flash floods in several parts of Guwahati. Areas like GS Road, Anil Nagar, and Nabin Nagar are heavily waterlogged, bringing traffic to a standstill. The administration has issued an alert.",
-          url: "https://www.indiatodayne.in/assam/video/assam-heavy-rainfall-triggers-flash-floods-in-guwahati-877732-2024-06-19",
-          source: "India Today NE"
-        },
-        {
-          headline: "Assam Cabinet approves new land policy to protect indigenous rights",
-          content: "The Assam Cabinet has given its nod to a comprehensive new land policy aimed at protecting the land rights of the indigenous population. The policy includes provisions for digital land records and stricter regulations on land transfer.",
-          url: "https://www.business-standard.com/india-news/assam-cabinet-approves-new-land-policy-to-protect-indigenous-rights-124031000854_1.html",
-          source: "Business Standard"
-        },
-        {
-          headline: "Rhino census begins in Kaziranga National Park",
-          content: "The biennial rhino census has commenced in Kaziranga National Park and Tiger Reserve. The park will remain closed for visitors for the duration of the census, which is crucial for conservation efforts.",
-          url: "https://timesofindia.indiatimes.com/city/guwahati/rhino-census-begins-in-kaziranga/articleshow/89837922.cms",
-          source: "The Times of India"
-        },
-        {
-          headline: "Protests erupt in Tinsukia over rising fuel prices",
-          content: "Several organizations staged a protest in Tinsukia today against the continuous hike in petrol and diesel prices. The protestors demanded immediate government intervention to control the fuel prices, which have burdened the common people.",
-          url: "https://nenow.in/north-east-news/assam/assam-congress-stages-protest-in-tinsukia-against-fuel-price-hike.html",
-          source: "NE Now"
+       try {
+        const apiKey = process.env.NEWS_API_KEY;
+        if (!apiKey) {
+          throw new Error('NEWS_API_KEY is not defined in the environment.');
         }
-      ];
+        const url = `https://newsapi.org/v2/everything?q=Assam&language=en&sortBy=publishedAt&apiKey=${apiKey}&pageSize=10`;
+        const response = await fetch(url);
+        if (!response.ok) {
+            console.error(`News API error: ${response.status} ${response.statusText}`);
+            const errorBody = await response.text();
+            console.error("Error body:", errorBody);
+            return []; // Return empty array on failure
+        }
+        const data = await response.json();
+        
+        if (data.status === 'error') {
+            console.error(`News API error: ${data.message}`);
+            return [];
+        }
+
+        return (data.articles || []).map((article: any) => ({
+          headline: article.title || '',
+          content: article.description || article.content || '',
+          url: article.url || '',
+          source: article.source?.name || 'Unknown',
+        })).filter((article: any) => article.headline && article.url);
+
+      } catch (error) {
+        console.error('Failed to fetch news from API:', error);
+        return [];
+      }
     }
   );
 
@@ -74,7 +78,7 @@ const newsAnalyzerFlow = ai.defineFlow(
         rawNews.map(async (article) => {
             const { text: summary } = await ai.generate({
                 model: 'googleai/gemini-1.5-flash',
-                prompt: `You are an AI news analyst, scanning the latest real-time data from prominent Assamese news portals like NewsLive, News18, The Assam Tribune, and Pratidin Time. Your task is to provide a concise, neutral, one or two-sentence summary of the provided "hot news" article in ${language}.
+                prompt: `You are an AI news analyst. Your task is to provide a concise, neutral, one or two-sentence summary of the provided "hot news" article in ${language}.
 
                 Article content:
                 Headline: ${article.headline}
