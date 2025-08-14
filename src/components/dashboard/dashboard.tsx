@@ -46,68 +46,79 @@ export default function Dashboard() {
     }, []);
 
     return (
-        <div className="space-y-6">
-            {/* Top Section */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                {/* Left Side */}
-                <div className="lg:col-span-2 grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="text-sm font-medium text-muted-foreground">Total Schemes</CardTitle>
-                        </CardHeader>
-                        <CardContent className="flex flex-col items-center justify-center">
-                            <ProgressCircle value={75} />
-                            <p className="text-2xl font-bold mt-2">45</p>
-                            <p className="text-xs text-muted-foreground">+5 from last month</p>
-                        </CardContent>
-                    </Card>
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="text-sm font-medium text-muted-foreground">Development Projects</CardTitle>
-                        </CardHeader>
-                        <CardContent className="flex flex-col items-center justify-center">
-                            <ProgressCircle value={60} />
-                            <p className="text-2xl font-bold mt-2">12</p>
-                             <p className="text-xs text-muted-foreground">3 active</p>
-                        </CardContent>
-                    </Card>
-                    <Card>
-                        <CardHeader>
-                            <CardTitle className="text-sm font-medium text-muted-foreground">Active Issues</CardTitle>
-                        </CardHeader>
-                         <CardContent className="flex flex-col items-center justify-center">
-                            <ProgressCircle value={40} />
-                            <p className="text-2xl font-bold mt-2">8</p>
-                             <p className="text-xs text-muted-foreground">2 critical</p>
-                        </CardContent>
-                    </Card>
-                </div>
-                {/* Right Side */}
-                <Card className="flex flex-col justify-between">
-                    <CardHeader className="flex flex-row items-start gap-4">
-                        <Avatar className="h-12 w-12">
-                            <AvatarImage src="https://placehold.co/100x100.png" alt="Profile" data-ai-hint="politician profile" />
-                            <AvatarFallback>MP</AvatarFallback>
-                        </Avatar>
-                        <div>
-                            <p className="text-lg font-bold">Demo User</p>
-                            <p className="text-sm text-muted-foreground">Guwahati Constituency</p>
-                        </div>
+        <div className="space-y-6 p-4 sm:p-6">
+            {/* Top Profile Card */}
+            <Card>
+                <CardHeader className="flex flex-col sm:flex-row items-center gap-4">
+                    <Avatar className="h-16 w-16">
+                        <AvatarImage src="https://placehold.co/100x100.png" alt="Profile" data-ai-hint="politician profile" />
+                        <AvatarFallback>MP</AvatarFallback>
+                    </Avatar>
+                    <div className="text-center sm:text-left">
+                        <p className="text-xl font-bold font-headline">Demo User</p>
+                        <p className="text-sm text-muted-foreground">Guwahati Constituency</p>
+                    </div>
+                    <div className="sm:ml-auto flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
+                        <Button className="w-full"><Plus className="mr-2 h-4 w-4" /> Add Scheme</Button>
+                        <Button variant="secondary" className="w-full"><CalendarIcon className="mr-2 h-4 w-4" /> Schedule Meeting</Button>
+                    </div>
+                </CardHeader>
+            </Card>
+
+            {/* Overview Cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <Card>
+                    <CardHeader>
+                        <CardTitle className="text-sm font-medium text-muted-foreground">Total Schemes</CardTitle>
                     </CardHeader>
-                    <CardContent>
-                         <p className="text-sm font-medium text-center">Your Constituency Command Center</p>
-                        <div className="flex gap-2 mt-4">
-                            <Button className="w-full"><Plus className="mr-2 h-4 w-4" /> Add Scheme</Button>
-                            <Button variant="secondary" className="w-full"><CalendarIcon className="mr-2 h-4 w-4" /> Schedule Meeting</Button>
-                        </div>
+                    <CardContent className="flex flex-col items-center justify-center">
+                        <ProgressCircle value={75} />
+                        <p className="text-2xl font-bold mt-2">45</p>
+                        <p className="text-xs text-muted-foreground">+5 from last month</p>
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardHeader>
+                        <CardTitle className="text-sm font-medium text-muted-foreground">Development Projects</CardTitle>
+                    </CardHeader>
+                    <CardContent className="flex flex-col items-center justify-center">
+                        <ProgressCircle value={60} />
+                        <p className="text-2xl font-bold mt-2">12</p>
+                         <p className="text-xs text-muted-foreground">3 active</p>
+                    </CardContent>
+                </Card>
+                <Card>
+                    <CardHeader>
+                        <CardTitle className="text-sm font-medium text-muted-foreground">Active Issues</CardTitle>
+                    </CardHeader>
+                     <CardContent className="flex flex-col items-center justify-center">
+                        <ProgressCircle value={40} />
+                        <p className="text-2xl font-bold mt-2">8</p>
+                         <p className="text-xs text-muted-foreground">2 critical</p>
                     </CardContent>
                 </Card>
             </div>
 
-            {/* Middle Section */}
-            <div className="flex justify-center">
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 w-full">
-                    <Card className="lg:col-span-2">
+            {/* Live Pulse Ticker */}
+             <Card className="overflow-hidden">
+                <div className="relative flex overflow-x-hidden bg-secondary text-secondary-foreground h-12 items-center">
+                    <div className="animate-marquee whitespace-nowrap flex items-center">
+                        {pulseItems.map((item, i) => (
+                             <span key={i} className="mx-6 text-sm font-medium flex items-center"><Bell className="h-4 w-4 mr-2 text-primary" />{item}</span>
+                        ))}
+                    </div>
+                     <div className="absolute top-0 animate-marquee2 whitespace-nowrap flex items-center">
+                        {pulseItems.map((item, i) => (
+                           <span key={i} className="mx-6 text-sm font-medium flex items-center"><Bell className="h-4 w-4 mr-2 text-primary" />{item}</span>
+                        ))}
+                    </div>
+                </div>
+            </Card>
+
+            {/* Main Content Grid */}
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div className="lg:col-span-2 space-y-6">
+                    <Card>
                         <CardHeader>
                             <CardTitle>Meetings & Calendar</CardTitle>
                         </CardHeader>
@@ -142,6 +153,9 @@ export default function Dashboard() {
                             </div>
                         </CardContent>
                     </Card>
+                </div>
+
+                <div className="space-y-6">
                     <Card>
                         <CardHeader>
                             <CardTitle>Top 3 Urgent Issues</CardTitle>
@@ -158,27 +172,24 @@ export default function Dashboard() {
                             ))}
                         </CardContent>
                     </Card>
+                     <Card>
+                        <CardHeader>
+                            <CardTitle>Budget Utilization</CardTitle>
+                        </CardHeader>
+                        <CardContent className="space-y-4">
+                             <div className="flex justify-between text-sm font-medium">
+                                <span>₹1.2 Cr / ₹2.0 Cr</span>
+                                <span>60%</span>
+                            </div>
+                            <Progress value={60} />
+                             <p className="text-xs text-muted-foreground text-center pt-2">Annual Development Fund</p>
+                        </CardContent>
+                    </Card>
                 </div>
             </div>
 
-
-            {/* Bottom Section */}
-            <Card className="overflow-hidden">
-                <div className="relative flex overflow-x-hidden bg-secondary text-secondary-foreground h-12 items-center">
-                    <div className="animate-marquee whitespace-nowrap flex items-center">
-                        {pulseItems.map((item, i) => (
-                             <span key={i} className="mx-6 text-sm font-medium flex items-center"><Bell className="h-4 w-4 mr-2 text-primary" />{item}</span>
-                        ))}
-                    </div>
-                     <div className="absolute top-0 animate-marquee2 whitespace-nowrap flex items-center">
-                        {pulseItems.map((item, i) => (
-                           <span key={i} className="mx-6 text-sm font-medium flex items-center"><Bell className="h-4 w-4 mr-2 text-primary" />{item}</span>
-                        ))}
-                    </div>
-                </div>
-            </Card>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {/* Chart Section */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <Card>
                     <CardHeader>
                         <CardTitle>Scheme Completion Rate</CardTitle>
@@ -193,19 +204,6 @@ export default function Dashboard() {
                     </CardHeader>
                     <CardContent className="flex items-center justify-center">
                         <PublicSentimentChart />
-                    </CardContent>
-                </Card>
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Budget Utilization</CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                         <div className="flex justify-between text-sm font-medium">
-                            <span>₹1.2 Cr / ₹2.0 Cr</span>
-                            <span>60%</span>
-                        </div>
-                        <Progress value={60} />
-                         <p className="text-xs text-muted-foreground text-center pt-2">Annual Development Fund</p>
                     </CardContent>
                 </Card>
             </div>
