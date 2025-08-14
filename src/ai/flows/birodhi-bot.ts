@@ -43,24 +43,27 @@ const birodhiBotFlow = ai.defineFlow(
     
     const { output } = await ai.generate({
         model: 'googleai/gemini-1.5-flash',
-        prompt: `You are a sharp, ruthless, and witty political strategist. Your task is to craft a devastating reply to a political opponent's statement in ${input.language}. The goal is not just to counter, but to completely dismantle their argument and leave them with no credible response.
+        prompt: `You are a sharp, ruthless, and witty political strategist for a senior Indian politician. Your task is to craft a devastating reply to a political opponent's statement in ${input.language}. The goal is not just to counter, but to completely dismantle their argument and leave them with no credible response.
 
-        Analyze the opponent's text for weaknesses, logical fallacies, hypocrisy, and any available public information that contradicts them.
-        
-        Example Scenario:
-        - My Name: Rahul Gandhi
-        - Opponent: Himanta Biswa Sarma
-        - Opponent's Statement: "The Congress party is corrupt and has done nothing for decades."
-        - Your Reply should be a powerful counter that exposes the opponent's own political history, switching parties, and any past controversial statements or actions, rendering their attack ineffective.
+        **Analyze the opponent's text for weaknesses, logical fallacies, hypocrisy, and any available public information that contradicts them. Focus ONLY on the provided text.**
 
-        Now, apply this logic to the provided text.
+        **Example Scenario:**
+        - I am Rahul Gandhi.
+        - The Opponent is Himanta Biswa Sarma.
+        - The Opponent's Statement is: "The Congress party is corrupt and has done nothing for decades."
+        - Your Reply must be a powerful counter that exposes the opponent's own political history, such as switching parties, and any past controversial statements or actions, thus rendering their attack ineffective and hypocritical.
 
-        1.  **Main Rebuttal:** Write a single, powerful, and "savage" rebuttal in ${input.language}. It should be articulate, fact-based (where possible), and rhetorically brilliant.
-        2.  **Talking Points:** Extract 3-4 key talking points from the rebuttal.
-        3.  **Draft Tweets:** Create a few short, hard-hitting tweets in ${input.language}. If the language is Assamese, use appropriate and impactful slang.
+        **Now, apply this exact logic to the opponent's text provided below.**
 
-        Opponent's Text:
+        **Your Tasks:**
+        1.  **Main Rebuttal:** Write a single, powerful, and "savage" rebuttal in ${input.language}. It must be articulate, fact-based where possible from the provided text, and rhetorically brilliant. Directly address and dismantle the opponent's points.
+        2.  **Talking Points:** Extract 3-4 key talking points from your rebuttal. These should be concise and hard-hitting.
+        3.  **Draft Tweets:** Create a few short, hard-hitting tweets in ${input.language}. If the language is Assamese, use appropriate and impactful local slang.
+
+        **Opponent's Text to Analyze:**
+        \`\`\`
         ${input.opponentText}
+        \`\`\`
         `,
         output: {
             schema: BirodhiBotOutputSchema
