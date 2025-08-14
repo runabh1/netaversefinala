@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -77,7 +78,7 @@ const newsAnalyzerFlow = ai.defineFlow(
     const summaries = await Promise.all(
         rawNews.map(async (article) => {
             const { text: summary } = await ai.generate({
-                model: 'googleai/gemini-1.5-flash',
+                model: 'googleai/gemini-1.5-pro',
                 prompt: `You are an AI news analyst. Your task is to provide a concise, neutral, one or two-sentence summary of the provided "hot news" article in ${language}.
 
                 Article content:
