@@ -10,6 +10,7 @@ import { ArrowRight, Bell, Calendar as CalendarIcon, Plus } from "lucide-react";
 import { SchemeCompletionChart } from "@/components/charts/scheme-completion-chart";
 import { PublicSentimentChart } from "@/components/charts/public-sentiment-chart";
 import { ProgressCircle } from "@/components/charts/progress-circle";
+import { useState, useEffect } from "react";
 
 
 const priorityIssues = [
@@ -36,6 +37,12 @@ const pulseItems = [
 ];
 
 export default function Dashboard() {
+    const [selectedDate, setSelectedDate] = useState<Date | undefined>(undefined);
+
+    useEffect(() => {
+        setSelectedDate(new Date());
+    }, []);
+
     return (
         <div className="space-y-6">
             {/* Top Section */}
@@ -104,7 +111,8 @@ export default function Dashboard() {
                     <CardContent>
                         <Calendar
                             mode="single"
-                            selected={new Date()}
+                            selected={selectedDate}
+                            onSelect={setSelectedDate}
                             className="rounded-md border p-0"
                             classNames={{
                                 day_selected: "bg-primary text-primary-foreground hover:bg-primary/90",
