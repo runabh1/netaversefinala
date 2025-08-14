@@ -6,7 +6,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Calendar } from "@/components/ui/calendar";
-import { ArrowRight, Bell, Calendar as CalendarIcon, Plus, PlusCircle } from "lucide-react";
+import { Bell, Calendar as CalendarIcon, Plus, PlusCircle } from "lucide-react";
 import { SchemeCompletionChart } from "@/components/charts/scheme-completion-chart";
 import { ProgressCircle } from "@/components/charts/progress-circle";
 import { useState, useEffect } from "react";
@@ -23,12 +23,11 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { format } from 'date-fns';
+import { getUrgentIssues } from "@/app/dashboard/actions";
+import { ProblemCheckerOutput } from "@/ai/flows/problem-checker";
+import { Skeleton } from "@/components/ui/skeleton";
 
-const initialIssues = [
-    { title: "Road Repair Pending – Ward 8", priority: "High" },
-    { title: "Water Shortage – Sector 12", priority: "Medium" },
-    { title: "Streetlight Malfunction on Main St.", priority: "Low" },
-];
+const constituencies = ["Jorhat", "Dibrugarh", "Guwahati", "Silchar", "Tezpur"];
 
 type AgendaStatus = "Confirmed" | "Tentative" | "Urgent";
 
@@ -70,10 +69,36 @@ export default function Dashboard() {
     const [agenda, setAgenda] = useState<AgendaItem[]>(initialAgenda);
     const [isAgendaDialogOpen, setIsAgendaDialogOpen] = useState(false);
     const [isSchemeDialogOpen, setIsSchemeDialogOpen] = useState(false);
+    
+    const [selectedConstituency, setSelectedConstituency] = useState("Guwahati");
+    const [issues, setIssues] = useState<ProblemCheckerOutput | null>(null);
+    const [isLoadingIssues, setIsLoadingIssues] = useState(true);
 
     useEffect(() => {
         setIsClient(true);
     }, []);
+
+    useEffect(() => {
+      const fetchIssues = async () => {
+        if (!selectedConstituency) return;
+        setIsLoadingIssues(true);
+        try {
+          const result = await getUrgentIssues({ constituency: selectedConstituency, language: 'English' });
+          // Sort by severity: High > Medium > Low
+          result.problems.sort((a, b) => {
+            const severityOrder = { "High": 3, "Medium": 2, "Low": 1 };
+            return (severityOrder[b.severity] || 0) - (severityOrder[a.severity] || 0);
+          });
+          setIssues(result);
+        } catch (error) {
+          console.error("Failed to fetch issues:", error);
+          setIssues({ problems: [] }); // Set to empty on error
+        }
+        setIsLoadingIssues(false);
+      };
+
+      fetchIssues();
+    }, [selectedConstituency]);
     
     const handleAddAgenda = (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault();
@@ -97,23 +122,33 @@ export default function Dashboard() {
     const todaysAgenda = agenda
         .filter(item => item.date === format(selectedDate || new Date(), 'yyyy-MM-dd'))
         .sort((a,b) => a.time.localeCompare(b.time));
+    
+    const topIssues = issues?.problems.slice(0, 3) ?? [];
 
     return (
         <div className="space-y-4 p-2 sm:p-4">
+             {/* Profile Card */}
              <Card>
                 <CardHeader className="flex flex-row items-center gap-4 p-4">
-                    <Avatar className="h-10 w-10">
+                    <Avatar className="h-12 w-12">
                         <AvatarImage src="https://placehold.co/100x100.png" alt="Profile" data-ai-hint="politician profile" />
                         <AvatarFallback>MP</AvatarFallback>
                     </Avatar>
                     <div className="flex-1">
                         <p className="text-md font-bold font-headline">Demo User</p>
-                        <p className="text-xs text-muted-foreground">Guwahati Constituency</p>
+                        <Select onValueChange={setSelectedConstituency} value={selectedConstituency}>
+                            <SelectTrigger className="w-auto border-none p-0 h-auto text-xs text-muted-foreground focus:ring-0">
+                                <SelectValue placeholder="Select Constituency" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                {constituencies.map(c => <SelectItem key={c} value={c}>{c} Constituency</SelectItem>)}
+                            </SelectContent>
+                        </Select>
                     </div>
                     <div className="flex flex-col sm:flex-row gap-2">
                          <Dialog open={isSchemeDialogOpen} onOpenChange={setIsSchemeDialogOpen}>
                             <DialogTrigger asChild>
-                                <Button size="sm"><Plus className="mr-1 h-4 w-4" /> Scheme</Button>
+                                <Button size="sm" className="px-2"><Plus className="mr-1 h-3 w-3" /> Scheme</Button>
                             </DialogTrigger>
                             <DialogContent className="sm:max-w-[425px]">
                                 <DialogHeader>
@@ -155,7 +190,7 @@ export default function Dashboard() {
 
                         <Dialog open={isAgendaDialogOpen} onOpenChange={setIsAgendaDialogOpen}>
                             <DialogTrigger asChild>
-                                <Button size="sm" variant="secondary"><CalendarIcon className="mr-1 h-4 w-4" /> Meeting</Button>
+                                <Button size="sm" variant="secondary" className="px-2"><CalendarIcon className="mr-1 h-3 w-3" /> Meeting</Button>
                             </DialogTrigger>
                              <DialogContent className="sm:max-w-[425px]">
                                 <DialogHeader>
@@ -196,16 +231,15 @@ export default function Dashboard() {
                         </Dialog>
                     </div>
                 </CardHeader>
-            </Card>>
+            </Card>
 
-            {/* Main Content Grid */}
-             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
                  <Card className="p-2">
                     <CardHeader className="p-2">
                         <CardTitle className="text-xs font-medium text-muted-foreground">Total Schemes</CardTitle>
                     </CardHeader>
                     <CardContent className="p-2 pt-0 flex items-center gap-2">
-                        <ProgressCircle value={75} className="h-10 w-10"/>
+                        <ProgressCircle value={75} className="h-8 w-8"/>
                         <div className="flex-1 text-right">
                             <p className="text-lg font-bold">45</p>
                             <p className="text-xs text-muted-foreground">+5 last month</p>
@@ -217,7 +251,7 @@ export default function Dashboard() {
                         <CardTitle className="text-xs font-medium text-muted-foreground">Dev. Projects</CardTitle>
                     </CardHeader>
                     <CardContent className="p-2 pt-0 flex items-center gap-2">
-                        <ProgressCircle value={60} className="h-10 w-10"/>
+                        <ProgressCircle value={60} className="h-8 w-8"/>
                         <div className="flex-1 text-right">
                             <p className="text-lg font-bold">12</p>
                             <p className="text-xs text-muted-foreground">3 active</p>
@@ -229,7 +263,7 @@ export default function Dashboard() {
                         <CardTitle className="text-xs font-medium text-muted-foreground">Active Issues</CardTitle>
                     </CardHeader>
                     <CardContent className="p-2 pt-0 flex items-center gap-2">
-                        <ProgressCircle value={40} className="h-10 w-10"/>
+                        <ProgressCircle value={40} className="h-8 w-8"/>
                         <div className="flex-1 text-right">
                             <p className="text-lg font-bold">8</p>
                             <p className="text-xs text-muted-foreground">2 critical</p>
@@ -247,7 +281,7 @@ export default function Dashboard() {
                                     selected={selectedDate}
                                     onSelect={setSelectedDate}
                                     className="rounded-md border"
-                                    classNames={{ day: 'font-bold h-9 w-9 p-0', cell: 'h-9 w-9 text-center p-0 relative', head_cell: 'text-muted-foreground rounded-md w-9 font-normal text-[0.8rem]' }}
+                                    classNames={{ day: 'h-9 w-9 p-0 font-bold', cell: 'h-9 w-9 text-center p-0 relative', head_cell: 'text-muted-foreground rounded-md w-9 font-normal text-[0.8rem]' }}
                                 />}
                             </div>
                             <div className="space-y-2 text-sm flex-1 pt-2 md:pt-0">
@@ -315,15 +349,25 @@ export default function Dashboard() {
                             <CardTitle className="text-sm">Top 3 Urgent Issues</CardTitle>
                         </CardHeader>
                         <CardContent className="p-2 space-y-2">
-                            {initialIssues.map((issue, index) => (
-                                <div key={index} className="flex items-start gap-2">
-                                    <div className={`mt-1 h-2 w-2 rounded-full shrink-0 ${getPriorityColor(issue.priority)}`}></div>
-                                    <div>
-                                        <p className="font-semibold leading-tight text-xs">{issue.title}</p>
-                                        <p className="text-xs text-muted-foreground">{issue.priority} Priority</p>
+                            {isLoadingIssues ? (
+                                <>
+                                    <Skeleton className="h-10 w-full" />
+                                    <Skeleton className="h-10 w-full" />
+                                    <Skeleton className="h-10 w-full" />
+                                </>
+                            ) : topIssues.length > 0 ? (
+                                topIssues.map((issue, index) => (
+                                    <div key={index} className="flex items-start gap-2">
+                                        <div className={`mt-1 h-2 w-2 rounded-full shrink-0 ${getPriorityColor(issue.severity)}`}></div>
+                                        <div>
+                                            <p className="font-semibold leading-tight text-xs">{issue.title}</p>
+                                            <p className="text-xs text-muted-foreground">{issue.severity} Priority</p>
+                                        </div>
                                     </div>
-                                </div>
-                            ))}
+                                ))
+                            ) : (
+                                <p className="text-xs text-muted-foreground text-center pt-8">No urgent issues found for {selectedConstituency}.</p>
+                            )}
                         </CardContent>
                     </Card>
                 </div>
