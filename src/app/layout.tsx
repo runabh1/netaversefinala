@@ -31,7 +31,7 @@ export default function RootLayout({
             <Sidebar />
             <div className="flex flex-1 flex-col sm:pl-16">
               <Header />
-              <main className="flex-1 overflow-auto bg-background p-4 sm:p-6 pb-20 sm:pb-6">
+              <main className="flex-1 overflow-auto bg-muted/40">
                 {children}
               </main>
             </div>

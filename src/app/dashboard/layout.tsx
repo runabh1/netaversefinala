@@ -4,5 +4,5 @@ export default function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
-  return <>{children}</>;
+  return <div className="p-4 sm:p-6">{children}</div>;
 }

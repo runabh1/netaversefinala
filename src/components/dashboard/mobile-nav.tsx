@@ -3,10 +3,10 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
-import { BotMessageSquare, FileText, HeartPulse, LayoutDashboard, Mic, Newspaper, Search, Users, Activity } from 'lucide-react'
+import { BotMessageSquare, FileText, HeartPulse, LayoutDashboard, Mic, Newspaper, Search, Users, Activity, Home } from 'lucide-react'
 
 const navItems = [
-  { href: '/', icon: LayoutDashboard, label: 'Dashboard' },
+  { href: '/', icon: Home, label: 'Dashboard' },
   { href: '/dashboard/constituency-pulse', icon: Activity, label: 'Pulse' },
   { href: '/dashboard/news-portal', icon: Newspaper, label: 'News' },
   { href: '/dashboard/problem-checker', icon: Search, label: 'Problems' },
