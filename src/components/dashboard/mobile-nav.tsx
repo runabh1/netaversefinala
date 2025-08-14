@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils'
 import { BotMessageSquare, FileText, HeartPulse, LayoutDashboard, Mic, Newspaper, Search, Users } from 'lucide-react'
 
 const navItems = [
-  { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
+  { href: '/', icon: LayoutDashboard, label: 'Dashboard' },
   { href: '/dashboard/lokjan-pulse', icon: HeartPulse, label: 'Pulse' },
   { href: '/dashboard/news-portal', icon: Newspaper, label: 'News' },
   { href: '/dashboard/problem-checker', icon: Search, label: 'Problems' },
@@ -26,7 +26,7 @@ export function MobileNav() {
             href={item.href}
             className={cn(
               'flex flex-col items-center gap-1 rounded-lg p-2 transition-colors',
-              pathname.startsWith(item.href) && (item.href !== '/dashboard' || pathname === '/dashboard')
+              pathname === item.href
                 ? 'text-primary'
                 : 'text-muted-foreground hover:text-foreground'
             )}

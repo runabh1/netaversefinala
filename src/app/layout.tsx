@@ -2,6 +2,9 @@ import type {Metadata} from 'next';
 import './globals.css';
 import { Toaster } from "@/components/ui/toaster"
 import { TooltipProvider } from '@/components/ui/tooltip';
+import { Sidebar } from '@/components/dashboard/sidebar';
+import { Header } from '@/components/dashboard/header';
+import { MobileNav } from '@/components/dashboard/mobile-nav';
 
 export const metadata: Metadata = {
   title: 'নেতাverse.ai',
@@ -24,7 +27,16 @@ export default function RootLayout({
       </head>
       <body className="font-body antialiased">
         <TooltipProvider>
-          {children}
+          <div className="flex min-h-screen w-full">
+            <Sidebar />
+            <div className="flex flex-1 flex-col sm:pl-16">
+              <Header />
+              <main className="flex-1 overflow-auto bg-background p-4 sm:p-6 pb-20 sm:pb-6">
+                {children}
+              </main>
+            </div>
+            <MobileNav />
+          </div>
         </TooltipProvider>
         <Toaster />
       </body>

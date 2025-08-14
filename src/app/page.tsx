@@ -1,124 +1,145 @@
-'use client';
+'use client'
+import { useState } from "react"
+import { Card, CardContent, CardDescription, CardHeader, CardTitle, CardFooter } from "@/components/ui/card"
+import { Badge } from "@/components/ui/badge"
+import { ArrowUpRight, Handshake, IndianRupee, MessageCircleHeart, Users, Newspaper, Search, Mic, Edit, Save } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import Link from "next/link"
+import ProblemChecker from "@/components/dashboard/problem-checker"
+import { Input } from "@/components/ui/input"
+import { useToast } from "@/hooks/use-toast"
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Mail, Lock, Loader2 } from 'lucide-react';
-import { useToast } from '@/hooks/use-toast';
-import { auth } from '@/lib/firebase/firebase';
-import { signInWithEmailAndPassword } from 'firebase/auth';
+const recentActivities = [
+  { id: 1, type: "Scheme", description: "New 'Clean Water' initiative launched.", status: "Completed", date: "2 days ago" },
+  { id: 4, type: "BirodhiBot", description: "Analyzed opponent's speech from rally.", status: "Completed", date: "5 hours ago" },
+  { id: 2, type: "Problem Checker", description: "High-priority issue 'Flooding' detected in Jorhat.", status: "Alert", date: "3 hours ago" },
+  { id: 3, type: "Manifesto", description: "Draft manifesto v2 generated.", status: "In Progress", date: "1 day ago" },
+  { id: 5, type: "Development", description: "Road construction project approved.", status: "New", date: "6 days ago" },
+]
 
-function Logo() {
-  return (
-    <h1 className="font-headline text-4xl font-bold text-primary tracking-tight">
-      নেতাverse<span className="text-accent">.ai</span>
-    </h1>
-  );
-}
-
-export default function LoginPage() {
-  const router = useRouter();
+function EditableCard({ title, icon: Icon, initialValue, initialSubtitle, onSave }: { title: string, icon: React.ElementType, initialValue: number, initialSubtitle: string, onSave: (value: number, subtitle: string) => void }) {
+  const [isEditing, setIsEditing] = useState(false);
+  const [value, setValue] = useState(initialValue);
+  const [subtitle, setSubtitle] = useState(initialSubtitle);
   const { toast } = useToast();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [isLoading, setIsLoading] = useState(false);
 
-  const handleLogin = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsLoading(true);
-
-    try {
-      await signInWithEmailAndPassword(auth, email, password);
-      toast({
-        title: "Login Successful",
-        description: "Welcome back! Redirecting to your dashboard...",
-      });
-      router.push('/dashboard');
-    } catch (error: any) {
-        let errorMessage = "An unknown error occurred.";
-        if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
-            errorMessage = "Invalid email or password. Please try again.";
-        } else if (error.code === 'auth/configuration-not-found') {
-            errorMessage = "Firebase configuration is missing or invalid. Please check your setup.";
-        } else {
-            console.error(error);
-        }
-      toast({
-        title: 'Login Failed',
-        description: errorMessage,
-        variant: 'destructive',
-      });
-      setIsLoading(false);
-    }
+  const handleSave = () => {
+    onSave(value, subtitle);
+    setIsEditing(false);
+    toast({
+      title: "Saved!",
+      description: `${title} has been updated.`,
+    });
   };
 
   return (
-    <main className="min-h-screen w-full flex flex-col items-center justify-center bg-background p-4">
-      <div className="flex flex-col items-center text-center mb-8">
-        <Logo />
-        <p className="text-muted-foreground mt-2 max-w-sm">The ultimate toolkit for political leaders, powered by AI.</p>
-      </div>
-      <Card className="w-full max-w-sm shadow-2xl">
-        <form onSubmit={handleLogin}>
-          <CardHeader>
-            <CardTitle className="font-headline text-2xl">Welcome Back</CardTitle>
-            <CardDescription>Enter your credentials to access your dashboard.</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
-              <div className="relative">
-                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input 
-                  id="email" 
-                  type="email" 
-                  placeholder="mp@example.com" 
-                  required 
-                  className="pl-10" 
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  disabled={isLoading}
-                />
-              </div>
-            </div>
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <Label htmlFor="password">Password</Label>
-                <Button variant="link" type="button" className="h-auto p-0 text-xs">
-                  Forgot password?
-                </Button>
-              </div>
-              <div className="relative">
-                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input 
-                  id="password" 
-                  type="password" 
-                  required 
-                  className="pl-10"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  disabled={isLoading}
-                />
-              </div>
-            </div>
-          </CardContent>
-          <CardFooter className="flex flex-col gap-4">
-            <Button type="submit" className="w-full" disabled={isLoading}>
-              {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              {isLoading ? 'Logging In...' : 'Log In'}
-            </Button>
-            <p className="text-xs text-center text-muted-foreground">
-              Don't have an account?{' '}
-              <Button variant="link" type="button" className="h-auto p-0">
-                Sign up
-              </Button>
-            </p>
-          </CardFooter>
-        </form>
-      </Card>
-    </main>
+    <Card>
+      <CardHeader className="flex flex-row items-start justify-between pb-2">
+        <CardTitle className="text-sm font-medium">{title}</CardTitle>
+        {isEditing ? (
+          <Button variant="ghost" size="icon" className="h-6 w-6" onClick={handleSave}>
+            <Save className="h-4 w-4 text-primary" />
+          </Button>
+        ) : (
+          <Button variant="ghost" size="icon" className="h-6 w-6" onClick={() => setIsEditing(true)}>
+            <Edit className="h-4 w-4 text-muted-foreground" />
+          </Button>
+        )}
+      </CardHeader>
+      <CardContent>
+        {isEditing ? (
+          <div className="space-y-2">
+            <Input
+              type="number"
+              className="text-2xl font-bold h-9"
+              value={value}
+              onChange={(e) => setValue(Number(e.target.value))}
+            />
+            <Input
+              type="text"
+              className="text-xs"
+              value={subtitle}
+              onChange={(e) => setSubtitle(e.target.value)}
+            />
+          </div>
+        ) : (
+          <>
+            <div className="text-2xl font-bold">{value}</div>
+            <p className="text-xs text-muted-foreground">{subtitle}</p>
+          </>
+        )}
+      </CardContent>
+    </Card>
   );
+}
+
+
+export default function Dashboard() {
+  const [schemesData, setSchemesData] = useState({ value: 45, subtitle: "+5 from last month" });
+  const [projectsData, setProjectsData] = useState({ value: 12, subtitle: "3 completed this quarter" });
+  
+  return (
+    <div className="grid gap-4 md:gap-8 lg:grid-cols-2 xl:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-2 lg:col-span-2 xl:col-span-3">
+        <EditableCard
+          title="Total Schemes"
+          icon={IndianRupee}
+          initialValue={schemesData.value}
+          initialSubtitle={schemesData.subtitle}
+          onSave={(value, subtitle) => setSchemesData({ value, subtitle })}
+        />
+         <Card>
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium">Key Modules</CardTitle>
+            <div className="flex -space-x-2">
+                <Newspaper className="h-4 w-4 text-muted-foreground" />
+                <Search className="h-4 w-4 text-muted-foreground" />
+                <Mic className="h-4 w-4 text-muted-foreground" />
+            </div>
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">News, Problems & Speech</div>
+            <p className="text-xs text-muted-foreground">New AI tools at your disposal</p>
+          </CardContent>
+        </Card>
+        <EditableCard
+          title="Development Projects (Active)"
+          icon={Handshake}
+          initialValue={projectsData.value}
+          initialSubtitle={projectsData.subtitle}
+          onSave={(value, subtitle) => setProjectsData({ value, subtitle })}
+        />
+      </div>
+
+      <div className="xl:col-span-2">
+         <ProblemChecker />
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Recent Activities</CardTitle>
+          <CardDescription>An overview of recent AI-driven actions and alerts.</CardDescription>
+        </CardHeader>
+        <CardContent className="grid gap-8">
+          {recentActivities.slice(0, 4).map((activity) => (
+            <div key={activity.id} className="flex items-center gap-4">
+              <div className="grid gap-1">
+                <p className="text-sm font-medium leading-none">{activity.type}</p>
+                <p className="text-sm text-muted-foreground">{activity.description}</p>
+              </div>
+              <div className="ml-auto text-sm text-muted-foreground">{activity.date}</div>
+            </div>
+          ))}
+        </CardContent>
+        <CardFooter>
+          <Button asChild size="sm" className="ml-auto gap-1">
+            <Link href="#">
+              View All
+              <ArrowUpRight className="h-4 w-4" />
+            </Link>
+          </Button>
+        </CardFooter>
+      </Card>
+    </div>
+  )
 }

@@ -31,8 +31,21 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet'
 import { Logo } from '@/components/logo'
+import { usePathname } from 'next/navigation'
 
 export function Header() {
+    const pathname = usePathname()
+    
+    const getPageTitle = () => {
+        if (pathname === '/') return 'Dashboard';
+        if (pathname.startsWith('/dashboard')) {
+             const title = pathname.split('/').pop()?.replace(/-/g, ' ');
+             return title ? title.charAt(0).toUpperCase() + title.slice(1) : 'Dashboard';
+        }
+        return 'Dashboard';
+    }
+
+
   return (
     <header className="sticky top-0 z-10 flex h-16 items-center gap-4 border-b bg-card px-4 md:px-6">
       <Sheet>
@@ -52,7 +65,7 @@ export function Header() {
               <span className="sr-only">নেতাverse.ai</span>
             </Link>
             <Link
-              href="/dashboard"
+              href="/"
               className="mx-[-0.65rem] flex items-center gap-4 rounded-xl px-3 py-2 text-muted-foreground hover:text-foreground"
             >
               <LayoutDashboard className="h-5 w-5" />
@@ -121,7 +134,7 @@ export function Header() {
       </Sheet>
 
       <div className="hidden sm:block">
-        <h1 className="font-headline text-lg font-semibold">Dashboard</h1>
+        <h1 className="font-headline text-lg font-semibold">{getPageTitle()}</h1>
       </div>
 
       <div className="ml-auto flex items-center gap-4">
@@ -144,8 +157,8 @@ export function Header() {
             </DropdownMenuItem>
             <DropdownMenuItem>Support</DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem asChild>
-              <Link href="/">Logout</Link>
+            <DropdownMenuItem>
+              Logout
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
