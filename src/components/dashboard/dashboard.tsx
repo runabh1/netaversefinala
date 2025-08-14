@@ -3,7 +3,7 @@
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Calendar } from "@/components/ui/calendar";
 import { Progress } from "@/components/ui/progress";
 import { ArrowRight, Bell, Calendar as CalendarIcon, Plus } from "lucide-react";
@@ -37,11 +37,12 @@ const pulseItems = [
 ];
 
 export default function Dashboard() {
-    const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
+    const [selectedDate, setSelectedDate] = useState<Date | undefined>();
     const [isClient, setIsClient] = useState(false);
 
     useEffect(() => {
         setIsClient(true);
+        setSelectedDate(new Date());
     }, []);
 
     return (
@@ -187,7 +188,7 @@ export default function Dashboard() {
                     <CardHeader>
                         <CardTitle>Public Sentiment</CardTitle>
                     </CardHeader>
-                    <CardContent>
+                    <CardContent className="flex items-center justify-center">
                         <PublicSentimentChart />
                     </CardContent>
                 </Card>
@@ -195,8 +196,8 @@ export default function Dashboard() {
                     <CardHeader>
                         <CardTitle>Budget Utilization</CardTitle>
                     </CardHeader>
-                    <CardContent className="space-y-2 pt-6">
-                        <div className="flex justify-between text-sm font-medium">
+                    <CardContent className="space-y-4">
+                         <div className="flex justify-between text-sm font-medium">
                             <span>₹1.2 Cr / ₹2.0 Cr</span>
                             <span>60%</span>
                         </div>
