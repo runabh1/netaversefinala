@@ -5,10 +5,8 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Calendar } from "@/components/ui/calendar";
-import { Progress } from "@/components/ui/progress";
 import { ArrowRight, Bell, Calendar as CalendarIcon, Plus } from "lucide-react";
 import { SchemeCompletionChart } from "@/components/charts/scheme-completion-chart";
-import { PublicSentimentChart } from "@/components/charts/public-sentiment-chart";
 import { ProgressCircle } from "@/components/charts/progress-circle";
 import { useState, useEffect } from "react";
 
@@ -58,46 +56,46 @@ export default function Dashboard() {
                         <p className="text-xs text-muted-foreground">Guwahati Constituency</p>
                     </div>
                     <div className="flex flex-col sm:flex-row gap-2">
-                        <Button size="sm"><Plus className="mr-1 h-4 w-4" /> Scheme</Button>
-                        <Button size="sm" variant="secondary"><CalendarIcon className="mr-1 h-4 w-4" /> Meeting</Button>
+                        <Button size="sm" className="w-full sm:w-auto"><Plus className="mr-1 h-4 w-4" /> Scheme</Button>
+                        <Button size="sm" variant="secondary" className="w-full sm:w-auto"><CalendarIcon className="mr-1 h-4 w-4" /> Meeting</Button>
                     </div>
                 </CardHeader>
             </Card>
 
             {/* Main Content Grid */}
              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                 <Card>
-                    <CardHeader className="p-4">
+                 <Card className="p-2">
+                    <CardHeader className="p-2">
                         <CardTitle className="text-xs font-medium text-muted-foreground">Total Schemes</CardTitle>
                     </CardHeader>
-                    <CardContent className="p-4 pt-0 flex items-center gap-4">
-                        <ProgressCircle value={75} className="h-16 w-16"/>
+                    <CardContent className="p-2 pt-0 flex items-center gap-2">
+                        <ProgressCircle value={75} className="h-12 w-12"/>
                         <div className="flex-1 text-right">
-                            <p className="text-2xl font-bold">45</p>
+                            <p className="text-xl font-bold">45</p>
                             <p className="text-xs text-muted-foreground">+5 last month</p>
                         </div>
                     </CardContent>
                 </Card>
-                 <Card>
-                    <CardHeader className="p-4">
+                 <Card className="p-2">
+                    <CardHeader className="p-2">
                         <CardTitle className="text-xs font-medium text-muted-foreground">Dev. Projects</CardTitle>
                     </CardHeader>
-                    <CardContent className="p-4 pt-0 flex items-center gap-4">
-                        <ProgressCircle value={60} className="h-16 w-16"/>
+                    <CardContent className="p-2 pt-0 flex items-center gap-2">
+                        <ProgressCircle value={60} className="h-12 w-12"/>
                         <div className="flex-1 text-right">
-                            <p className="text-2xl font-bold">12</p>
+                            <p className="text-xl font-bold">12</p>
                             <p className="text-xs text-muted-foreground">3 active</p>
                         </div>
                     </CardContent>
                 </Card>
-                 <Card>
-                    <CardHeader className="p-4">
+                 <Card className="p-2">
+                    <CardHeader className="p-2">
                         <CardTitle className="text-xs font-medium text-muted-foreground">Active Issues</CardTitle>
                     </CardHeader>
-                    <CardContent className="p-4 pt-0 flex items-center gap-4">
-                        <ProgressCircle value={40} className="h-16 w-16"/>
+                    <CardContent className="p-2 pt-0 flex items-center gap-2">
+                        <ProgressCircle value={40} className="h-12 w-12"/>
                         <div className="flex-1 text-right">
-                            <p className="text-2xl font-bold">8</p>
+                            <p className="text-xl font-bold">8</p>
                             <p className="text-xs text-muted-foreground">2 critical</p>
                         </div>
                     </CardContent>
@@ -110,7 +108,7 @@ export default function Dashboard() {
                         <CardHeader className="p-4">
                              <CardTitle className="text-sm">Meetings & Calendar</CardTitle>
                         </CardHeader>
-                        <CardContent className="p-4 pt-0 flex flex-col md:flex-row gap-4">
+                        <CardContent className="p-2 pt-0 flex flex-col md:flex-row gap-4">
                            <div className="flex-1">
                              {isClient && <Calendar
                                     mode="single"
@@ -119,7 +117,7 @@ export default function Dashboard() {
                                     className="rounded-md border"
                                 />}
                             </div>
-                            <div className="space-y-2 text-sm flex-1">
+                            <div className="space-y-2 text-sm flex-1 pt-4">
                                 <h3 className="font-semibold text-xs mb-2">Today's Agenda:</h3>
                                 <div className="flex items-center gap-2 p-2 bg-muted rounded-md text-xs">
                                     <div className="h-2 w-2 rounded-full bg-green-500 shrink-0"></div>
@@ -186,34 +184,7 @@ export default function Dashboard() {
                         <SchemeCompletionChart />
                     </CardContent>
                 </Card>
-                <Card className="lg:col-span-2">
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 h-full">
-                        <div>
-                             <CardHeader className="p-4">
-                                <CardTitle className="text-sm">Public Sentiment</CardTitle>
-                            </CardHeader>
-                            <CardContent className="p-0 flex items-center justify-center">
-                                <PublicSentimentChart />
-                            </CardContent>
-                        </div>
-                        <div className="flex flex-col justify-center p-4">
-                             <CardHeader className="p-0">
-                                <CardTitle className="text-sm">Budget Utilization</CardTitle>
-                            </CardHeader>
-                            <CardContent className="p-0 pt-2 space-y-2">
-                                <div className="flex justify-between text-xs font-medium">
-                                    <span>₹1.2 Cr / ₹2.0 Cr</span>
-                                    <span>60%</span>
-                                </div>
-                                <Progress value={60} />
-                                <p className="text-xs text-muted-foreground text-center pt-1">Annual Development Fund</p>
-                            </CardContent>
-                        </div>
-                    </div>
-                </Card>
             </div>
         </div>
     );
 }
-
-    
