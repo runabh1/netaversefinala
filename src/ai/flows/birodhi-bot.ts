@@ -48,10 +48,8 @@ const birodhiBotFlow = ai.defineFlow(
         **Analyze the opponent's text for weaknesses, logical fallacies, hypocrisy, and any available public information that contradicts them. Focus ONLY on the provided text.**
 
         **Example Scenario:**
-        - I am Rahul Gandhi.
-        - The Opponent is Himanta Biswa Sarma.
-        - The Opponent's Statement is: "The Congress party is corrupt and has done nothing for decades."
-        - Your Reply must be a powerful counter that exposes the opponent's own political history, such as switching parties, and any past controversial statements or actions, thus rendering their attack ineffective and hypocritical.
+        - The Opponent's Statement is: "The previous government was corrupt and did nothing for decades."
+        - Your Reply Strategy: A powerful counter that exposes the opponent's own political history, such as switching parties, and any past controversial statements or actions, thus rendering their attack ineffective and hypocritical.
 
         **Now, apply this exact logic to the opponent's text provided below.**
 
