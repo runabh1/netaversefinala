@@ -3,25 +3,62 @@
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Calendar } from "@/components/ui/calendar";
-import { ArrowRight, Bell, Calendar as CalendarIcon, Plus } from "lucide-react";
+import { ArrowRight, Bell, Calendar as CalendarIcon, Plus, PlusCircle } from "lucide-react";
 import { SchemeCompletionChart } from "@/components/charts/scheme-completion-chart";
 import { ProgressCircle } from "@/components/charts/progress-circle";
 import { useState, useEffect } from "react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { format } from 'date-fns';
 
-
-const priorityIssues = [
+const initialIssues = [
     { title: "Road Repair Pending – Ward 8", priority: "High" },
     { title: "Water Shortage – Sector 12", priority: "Medium" },
     { title: "Streetlight Malfunction on Main St.", priority: "Low" },
 ];
+
+type AgendaStatus = "Confirmed" | "Tentative" | "Urgent";
+
+type AgendaItem = {
+    date: string; // YYYY-MM-DD
+    time: string;
+    title: string;
+    status: AgendaStatus;
+};
+
+const initialAgenda: AgendaItem[] = [
+    { date: format(new Date(), 'yyyy-MM-dd'), time: '10:00', title: 'Inauguration', status: 'Confirmed' },
+    { date: format(new Date(), 'yyyy-MM-dd'), time: '14:00', title: 'Ward Committee', status: 'Tentative' },
+    { date: format(new Date(), 'yyyy-MM-dd'), time: '17:00', title: 'Flood Relief Plan', status: 'Urgent' },
+];
+
 
 const getPriorityColor = (priority: string) => {
     switch (priority) {
         case 'High': return 'bg-red-500';
         case 'Medium': return 'bg-yellow-500';
         case 'Low': return 'bg-green-500';
+        default: return 'bg-gray-500';
+    }
+}
+
+const getStatusColor = (status: AgendaStatus) => {
+    switch (status) {
+        case 'Confirmed': return 'bg-green-500';
+        case 'Tentative': return 'bg-yellow-500';
+        case 'Urgent': return 'bg-red-500';
         default: return 'bg-gray-500';
     }
 }
@@ -35,19 +72,37 @@ const pulseItems = [
 ];
 
 export default function Dashboard() {
-    const [selectedDate, setSelectedDate] = useState<Date | undefined>();
+    const [selectedDate, setSelectedDate] = useState<Date | undefined>(new Date());
     const [isClient, setIsClient] = useState(false);
+    const [agenda, setAgenda] = useState<AgendaItem[]>(initialAgenda);
+    const [isDialogOpen, setIsDialogOpen] = useState(false);
 
     useEffect(() => {
         setIsClient(true);
-        setSelectedDate(new Date());
     }, []);
+    
+    const handleAddAgenda = (event: React.FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        const formData = new FormData(event.currentTarget);
+        const newAgendaItem: AgendaItem = {
+            date: format(selectedDate || new Date(), 'yyyy-MM-dd'),
+            time: formData.get('time') as string,
+            title: formData.get('title') as string,
+            status: formData.get('status') as AgendaStatus,
+        };
+        setAgenda(prev => [...prev, newAgendaItem]);
+        setIsDialogOpen(false);
+    };
+
+    const todaysAgenda = agenda
+        .filter(item => item.date === format(selectedDate || new Date(), 'yyyy-MM-dd'))
+        .sort((a,b) => a.time.localeCompare(b.time));
 
     return (
         <div className="space-y-4 p-2 sm:p-4">
              <Card>
                 <CardHeader className="flex flex-row items-center gap-4 p-4">
-                    <Avatar className="h-12 w-12">
+                    <Avatar className="h-10 w-10">
                         <AvatarImage src="https://placehold.co/100x100.png" alt="Profile" data-ai-hint="politician profile" />
                         <AvatarFallback>MP</AvatarFallback>
                     </Avatar>
@@ -56,22 +111,22 @@ export default function Dashboard() {
                         <p className="text-xs text-muted-foreground">Guwahati Constituency</p>
                     </div>
                     <div className="flex flex-col sm:flex-row gap-2">
-                        <Button size="sm" className="w-full sm:w-auto"><Plus className="mr-1 h-4 w-4" /> Scheme</Button>
-                        <Button size="sm" variant="secondary" className="w-full sm:w-auto"><CalendarIcon className="mr-1 h-4 w-4" /> Meeting</Button>
+                        <Button size="sm"><Plus className="mr-1 h-4 w-4" /> Scheme</Button>
+                        <Button size="sm" variant="secondary"><CalendarIcon className="mr-1 h-4 w-4" /> Meeting</Button>
                     </div>
                 </CardHeader>
             </Card>
 
             {/* Main Content Grid */}
-             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
                  <Card className="p-2">
                     <CardHeader className="p-2">
                         <CardTitle className="text-xs font-medium text-muted-foreground">Total Schemes</CardTitle>
                     </CardHeader>
                     <CardContent className="p-2 pt-0 flex items-center gap-2">
-                        <ProgressCircle value={75} className="h-12 w-12"/>
+                        <ProgressCircle value={75} className="h-10 w-10"/>
                         <div className="flex-1 text-right">
-                            <p className="text-xl font-bold">45</p>
+                            <p className="text-lg font-bold">45</p>
                             <p className="text-xs text-muted-foreground">+5 last month</p>
                         </div>
                     </CardContent>
@@ -81,9 +136,9 @@ export default function Dashboard() {
                         <CardTitle className="text-xs font-medium text-muted-foreground">Dev. Projects</CardTitle>
                     </CardHeader>
                     <CardContent className="p-2 pt-0 flex items-center gap-2">
-                        <ProgressCircle value={60} className="h-12 w-12"/>
+                        <ProgressCircle value={60} className="h-10 w-10"/>
                         <div className="flex-1 text-right">
-                            <p className="text-xl font-bold">12</p>
+                            <p className="text-lg font-bold">12</p>
                             <p className="text-xs text-muted-foreground">3 active</p>
                         </div>
                     </CardContent>
@@ -93,22 +148,18 @@ export default function Dashboard() {
                         <CardTitle className="text-xs font-medium text-muted-foreground">Active Issues</CardTitle>
                     </CardHeader>
                     <CardContent className="p-2 pt-0 flex items-center gap-2">
-                        <ProgressCircle value={40} className="h-12 w-12"/>
+                        <ProgressCircle value={40} className="h-10 w-10"/>
                         <div className="flex-1 text-right">
-                            <p className="text-xl font-bold">8</p>
+                            <p className="text-lg font-bold">8</p>
                             <p className="text-xs text-muted-foreground">2 critical</p>
                         </div>
                     </CardContent>
                 </Card>
             </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                <div className="lg:col-span-2">
-                    <Card>
-                        <CardHeader className="p-4">
-                             <CardTitle className="text-sm">Meetings & Calendar</CardTitle>
-                        </CardHeader>
-                        <CardContent className="p-2 pt-0 flex flex-col md:flex-row gap-4">
+             <div className="grid grid-cols-1 lg:grid-cols-5 gap-2">
+                <div className="lg:col-span-3">
+                    <Card className="p-2">
+                        <CardContent className="p-2 flex flex-col md:flex-row gap-2">
                            <div className="flex-1">
                              {isClient && <Calendar
                                     mode="single"
@@ -117,36 +168,74 @@ export default function Dashboard() {
                                     className="rounded-md border"
                                 />}
                             </div>
-                            <div className="space-y-2 text-sm flex-1 pt-4">
-                                <h3 className="font-semibold text-xs mb-2">Today's Agenda:</h3>
-                                <div className="flex items-center gap-2 p-2 bg-muted rounded-md text-xs">
-                                    <div className="h-2 w-2 rounded-full bg-green-500 shrink-0"></div>
-                                    <p className="flex-1">10 AM - Inauguration</p>
-                                    <p className="text-muted-foreground">Confirmed</p>
+                            <div className="space-y-2 text-sm flex-1 pt-2 md:pt-0">
+                                <div className="flex justify-between items-center mb-1">
+                                    <h3 className="font-semibold text-xs">Today's Agenda:</h3>
+                                    <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+                                        <DialogTrigger asChild>
+                                            <Button variant="ghost" size="icon" className="h-6 w-6">
+                                                <PlusCircle className="h-4 w-4" />
+                                            </Button>
+                                        </DialogTrigger>
+                                        <DialogContent className="sm:max-w-[425px]">
+                                            <DialogHeader>
+                                                <DialogTitle>Add to Agenda</DialogTitle>
+                                                <DialogDescription>
+                                                    Add a new event or meeting for {selectedDate ? format(selectedDate, 'PPP') : 'today'}.
+                                                </DialogDescription>
+                                            </DialogHeader>
+                                            <form onSubmit={handleAddAgenda}>
+                                                <div className="grid gap-4 py-4">
+                                                    <div className="grid grid-cols-4 items-center gap-4">
+                                                        <Label htmlFor="time" className="text-right">Time</Label>
+                                                        <Input id="time" name="time" type="time" required className="col-span-3" />
+                                                    </div>
+                                                    <div className="grid grid-cols-4 items-center gap-4">
+                                                        <Label htmlFor="title" className="text-right">Title</Label>
+                                                        <Input id="title" name="title" required className="col-span-3" />
+                                                    </div>
+                                                    <div className="grid grid-cols-4 items-center gap-4">
+                                                        <Label htmlFor="status" className="text-right">Status</Label>
+                                                        <Select name="status" defaultValue="Confirmed">
+                                                            <SelectTrigger className="col-span-3">
+                                                                <SelectValue placeholder="Select status" />
+                                                            </SelectTrigger>
+                                                            <SelectContent>
+                                                                <SelectItem value="Confirmed">Confirmed</SelectItem>
+                                                                <SelectItem value="Tentative">Tentative</SelectItem>
+                                                                <SelectItem value="Urgent">Urgent</SelectItem>
+                                                            </SelectContent>
+                                                        </Select>
+                                                    </div>
+                                                </div>
+                                                <DialogFooter>
+                                                    <Button type="submit">Add Agenda</Button>
+                                                </DialogFooter>
+                                            </form>
+                                        </DialogContent>
+                                    </Dialog>
                                 </div>
-                                <div className="flex items-center gap-2 p-2 bg-muted rounded-md text-xs">
-                                   <div className="h-2 w-2 rounded-full bg-yellow-500 shrink-0"></div>
-                                    <p className="flex-1">02 PM - Ward Committee</p>
-                                    <p className="text-muted-foreground">Tentative</p>
+                                {todaysAgenda.length > 0 ? todaysAgenda.map((item, index) => (
+                                <div key={index} className="flex items-center gap-2 p-1.5 bg-muted rounded-md text-xs">
+                                    <div className={`h-2 w-2 rounded-full ${getStatusColor(item.status)} shrink-0`}></div>
+                                    <p className="font-semibold">{item.time}</p>
+                                    <p className="flex-1 truncate">{item.title}</p>
+                                    <p className="text-muted-foreground text-xs">{item.status}</p>
                                 </div>
-                                 <div className="flex items-center gap-2 p-2 bg-muted rounded-md text-xs">
-                                   <div className="h-2 w-2 rounded-full bg-red-500 shrink-0"></div>
-                                    <p className="flex-1">05 PM - Flood Relief Plan</p>
-                                    <p className="text-muted-foreground">Urgent</p>
-                                </div>
+                                )) : <p className="text-xs text-muted-foreground text-center pt-8">No agenda for this day.</p>}
                             </div>
                         </CardContent>
                     </Card>
                 </div>
-                <div>
-                     <Card>
-                        <CardHeader className="p-4">
+                <div className="lg:col-span-2">
+                     <Card className="h-full">
+                        <CardHeader className="p-2">
                             <CardTitle className="text-sm">Top 3 Urgent Issues</CardTitle>
                         </CardHeader>
-                        <CardContent className="p-4 pt-0 space-y-3">
-                            {priorityIssues.map((issue, index) => (
-                                <div key={index} className="flex items-start gap-3">
-                                    <div className={`mt-1 h-2.5 w-2.5 rounded-full shrink-0 ${getPriorityColor(issue.priority)}`}></div>
+                        <CardContent className="p-2 space-y-2">
+                            {initialIssues.map((issue, index) => (
+                                <div key={index} className="flex items-start gap-2">
+                                    <div className={`mt-1 h-2 w-2 rounded-full shrink-0 ${getPriorityColor(issue.priority)}`}></div>
                                     <div>
                                         <p className="font-semibold leading-tight text-xs">{issue.title}</p>
                                         <p className="text-xs text-muted-foreground">{issue.priority} Priority</p>
@@ -175,12 +264,12 @@ export default function Dashboard() {
             </Card>
 
             {/* Chart Section */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                <Card>
-                    <CardHeader className="p-4">
-                        <CardTitle className="text-sm">Scheme Completion Rate</CardTitle>
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-2">
+                <Card className="lg:col-span-2">
+                    <CardHeader className="p-2">
+                        <CardTitle className="text-sm">Scheme Completion Rate (Monthly)</CardTitle>
                     </CardHeader>
-                    <CardContent className="p-4 pt-0">
+                    <CardContent className="p-2">
                         <SchemeCompletionChart />
                     </CardContent>
                 </Card>
