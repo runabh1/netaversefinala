@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -53,13 +54,21 @@ export default function ProblemChecker() {
         title: 'Analysis Complete',
         description: `Found ${analysisResult.problems.length} key issue(s) in ${constituency}.`,
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Failed to check problems:', error);
-      toast({
-        title: 'Analysis Failed',
-        description: 'Could not retrieve problem analysis. Please try again.',
-        variant: 'destructive',
-      });
+      if (error.message && error.message.includes('503')) {
+           toast({
+            title: 'AI Service Unavailable',
+            description: 'The AI model is currently overloaded. Please try again in a few moments.',
+            variant: 'destructive',
+        });
+      } else {
+        toast({
+            title: 'Analysis Failed',
+            description: 'Could not retrieve problem analysis. Please try again.',
+            variant: 'destructive',
+        });
+      }
     }
 
     setIsLoading(false);
