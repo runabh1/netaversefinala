@@ -1,0 +1,76 @@
+type PoliticianUser @table {
+  displayName: String!
+  email: String!
+  role: String! # e.g., POLITICIAN, CAMPAIGN_MANAGER, STAFF
+  createdAt: Timestamp!
+  bio: String
+  photoUrl: String
+  updatedAt: Timestamp
+}
+
+type Constituent @table {
+  owner: PoliticianUser! # Belongs To PoliticianUser
+  firstName: String!
+  lastName: String!
+  createdAt: Timestamp!
+  email: String
+  phone: String
+  address: String
+  notes: String
+  registeredVoter: Boolean
+  supportLevel: String # e.g., STRONG_SUPPORTER, UNDECIDED, OPPONENT
+  tags: [String]
+  lastContacted: Timestamp
+}
+
+type Issue @table {
+  owner: PoliticianUser! # Belongs To PoliticianUser
+  name: String!
+  createdAt: Timestamp!
+  description: String
+  stance: String
+  priority: String # e.g., HIGH, MEDIUM, LOW
+  updatedAt: Timestamp
+}
+
+type Event @table {
+  owner: PoliticianUser! # Belongs To PoliticianUser
+  name: String!
+  dateTime: Timestamp!
+  location: String!
+  type: String! # e.g., TOWN_HALL, RALLY, FUNDRAISER
+  createdAt: Timestamp!
+  description: String
+  expectedAttendees: Int
+  actualAttendees: Int
+  updatedAt: Timestamp
+}
+
+type Communication @table {
+  owner: PoliticianUser! # Belongs To PoliticianUser
+  subject: String!
+  body: String!
+  sentAt: Timestamp!
+  type: String! # e.g., EMAIL, SMS, NEWSLETTER
+  createdAt: Timestamp!
+  targetAudience: String # e.g., "All Constituents", "Supporters Only"
+  updatedAt: Timestamp
+}
+
+# Join table for many-to-many relationship between Constituent and Issue
+type ConstituentIssue @table(key: ["constituent", "issue"]) {
+  constituent: Constituent!
+  issue: Issue!
+}
+
+# Join table for many-to-many relationship between Constituent and Event
+type ConstituentEvent @table(key: ["constituent", "event"]) {
+  constituent: Constituent!
+  event: Event!
+}
+
+# Join table for many-to-many relationship between Communication and Issue
+type CommunicationIssue @table(key: ["communication", "issue"]) {
+  communication: Communication!
+  issue: Issue!
+}
