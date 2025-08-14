@@ -47,7 +47,7 @@ const fetchConstituencyNews = ai.defineTool(
         if (!apiKey) {
           throw new Error('NEWS_API_KEY is not defined in the environment.');
         }
-        const url = `https://newsapi.org/v2/everything?q=${encodeURIComponent(constituency)}&language=en&sortBy=publishedAt&apiKey=${apiKey}&pageSize=20`;
+        const url = `https://newsapi.org/v2/everything?q=${encodeURIComponent(constituency)}&language=en&sortBy=publishedAt&apiKey=${apiKey}&pageSize=10`;
         const response = await fetch(url);
         if (!response.ok) {
             console.error(`News API error: ${response.status} ${response.statusText}`);

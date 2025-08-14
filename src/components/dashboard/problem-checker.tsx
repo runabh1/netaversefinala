@@ -48,18 +48,25 @@ export default function ProblemChecker() {
     setResult(null);
 
     try {
-      const analysisResult = await checkProblems({ constituency, language });
-      setResult(analysisResult);
+       const analysisResult = await checkProblems({ constituency, language });
+       setResult(analysisResult);
        toast({
         title: 'Analysis Complete',
         description: `Found ${analysisResult.problems.length} key issue(s) in ${constituency}.`,
       });
     } catch (error: any) {
       console.error('Failed to check problems:', error);
-      if (error.message && error.message.includes('503')) {
+      const errorMessage = error.message || '';
+      if (errorMessage.includes('503') || errorMessage.includes('overloaded')) {
            toast({
             title: 'AI Service Unavailable',
-            description: 'The AI model is currently overloaded. Please try again in a few moments.',
+            description: 'The AI model is currently overloaded or unavailable. Please try again in a few moments.',
+            variant: 'destructive',
+        });
+      } else if (errorMessage.includes('deadline')) {
+        toast({
+            title: 'Request Timed Out',
+            description: 'The analysis took too long to respond. Please try again.',
             variant: 'destructive',
         });
       } else {
