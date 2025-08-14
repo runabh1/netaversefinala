@@ -117,7 +117,7 @@ export default function Dashboard() {
                             onSelect={setSelectedDate}
                             className="rounded-md border p-0"
                             classNames={{
-                                day_selected: "bg-primary text-primary-foreground hover:bg-primary/90",
+                                day_selected: "bg-primary text-primary-foreground hover:bg-primary/90 focus:bg-primary focus:text-primary-foreground",
                                 day_today: "bg-accent text-accent-foreground"
                             }}
                         />}
@@ -210,22 +210,4 @@ export default function Dashboard() {
     );
 }
 
-// Add animation to tailwind config
-// tailwind.config.ts
-/*
- extend: {
-      keyframes: {
-        marquee: {
-          '0%': { transform: 'translateX(0%)' },
-          '100%': { transform: 'translateX(-100%)' },
-        },
-        marquee2: {
-          '0%': { transform: 'translateX(100%)' },
-          '100%': { transform: 'translateX(0%)' },
-        },
-      },
-      animation: {
-        marquee: 'marquee 25s linear infinite',
-        marquee2: 'marquee2 25s linear infinite',
-      },
-*/
+    
