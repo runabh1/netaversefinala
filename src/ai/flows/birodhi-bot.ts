@@ -24,8 +24,8 @@ export type BirodhiBotInput = z.infer<typeof BirodhiBotInputSchema>;
 
 const BirodhiBotOutputSchema = z.object({
   rebuttal: z.string().describe('The main, powerful rebuttal to the opponent\'s statement.'),
-  talkingPoints: z.string().describe('Key talking points derived from the rebuttal.'),
-  draftTweets: z.string().describe('Draft tweets to counter the opponent.'),
+  talkingPoints: z.string().describe('Key talking points derived from the rebuttal, formatted as a readable, new-line separated string.'),
+  draftTweets: z.string().describe('Draft tweets to counter the opponent, formatted as a readable, new-line separated string.'),
 });
 export type BirodhiBotOutput = z.infer<typeof BirodhiBotOutputSchema>;
 
@@ -55,8 +55,8 @@ const birodhiBotFlow = ai.defineFlow(
 
         **Your Tasks:**
         1.  **Main Rebuttal:** Write a single, powerful, and "savage" rebuttal in ${input.language}. It must be articulate, fact-based where possible from the provided text, and rhetorically brilliant. Directly address and dismantle the opponent's points.
-        2.  **Talking Points:** Extract 3-4 key talking points from your rebuttal. These should be concise and hard-hitting.
-        3.  **Draft Tweets:** Create a few short, hard-hitting tweets in ${input.language}. If the language is Assamese, use appropriate and impactful local slang.
+        2.  **Talking Points:** Extract 3-4 key talking points from your rebuttal. These should be concise and hard-hitting. Format them as a single block of text, with each point on a new line.
+        3.  **Draft Tweets:** Create a few short, hard-hitting tweets in ${input.language}. If the language is Assamese, use appropriate and impactful local slang. Format them as a single block of text, with each tweet separated by a blank line.
 
         **Opponent's Text to Analyze:**
         \`\`\`
