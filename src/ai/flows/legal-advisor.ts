@@ -5,23 +5,10 @@
  * @fileOverview This file defines the Legal Advisor flow, which provides legal and political guidance.
  *
  * - getLegalAdvice - A function that provides legal and political advice.
- * - LegalAdvisorInput - The input type for the getLegalAdvice function.
- * - LegalAdvisorOutput - The return type for the getLegalAdvice function.
  */
 
 import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
-
-export const LegalAdvisorInputSchema = z.object({
-  query: z.string().describe('The user\'s question about a law, policy, or political strategy.'),
-  language: z.enum(['English', 'Hindi', 'Assamese']).describe('The language for the generated advice.'),
-});
-export type LegalAdvisorInput = z.infer<typeof LegalAdvisorInputSchema>;
-
-export const LegalAdvisorOutputSchema = z.object({
-  advice: z.string().describe('The detailed legal or political advice.'),
-});
-export type LegalAdvisorOutput = z.infer<typeof LegalAdvisorOutputSchema>;
+import { LegalAdvisorInput, LegalAdvisorOutput, LegalAdvisorInputSchema, LegalAdvisorOutputSchema } from '@/ai/schemas/legal-advisor-schemas';
 
 export async function getLegalAdvice(input: LegalAdvisorInput): Promise<LegalAdvisorOutput> {
   return legalAdvisorFlow(input);

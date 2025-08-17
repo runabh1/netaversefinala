@@ -8,7 +8,8 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { Loader2, Scale, Languages, Wand2, Clipboard, ClipboardCheck } from 'lucide-react';
-import { getLegalAdvice, LegalAdvisorInput, LegalAdvisorOutput } from './actions';
+import { getLegalAdvice } from './actions';
+import { LegalAdvisorInput, LegalAdvisorOutput } from '@/ai/schemas/legal-advisor-schemas';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -34,7 +35,7 @@ export default function LegalAdvisorPage() {
     setResult(null);
 
     try {
-      const adviceResult = await getLegalAdvice({ query, language });
+      const adviceResult = await getLegalAdvice({ query, language } as LegalAdvisorInput);
       setResult(adviceResult);
       toast({
         title: 'Advice Generated',
