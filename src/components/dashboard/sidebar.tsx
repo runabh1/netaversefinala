@@ -6,7 +6,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { Button } from '@/components/ui/button'
 import { Logo } from '@/components/logo'
 import { cn } from '@/lib/utils'
-import { BotMessageSquare, FileText, HeartPulse, LayoutDashboard, Settings, LogOut, Newspaper, Search, Mic, Users, Activity, Home } from 'lucide-react'
+import { BotMessageSquare, FileText, HeartPulse, LayoutDashboard, Settings, LogOut, Newspaper, Search, Mic, Users, Activity, Home, Scale } from 'lucide-react'
 
 const navItems = [
   { href: '/', icon: Home, label: 'Dashboard' },
@@ -15,6 +15,7 @@ const navItems = [
   { href: '/dashboard/problem-checker', icon: Search, label: 'Problem Checker' },
   { href: '/dashboard/speech-generator', icon: Mic, label: 'Speech Generator' },
   { href: '/dashboard/birodhi-bot', icon: BotMessageSquare, label: 'BirodhiBot™' },
+  { href: '/dashboard/legal-advisor', icon: Scale, label: 'Legal Advisor' },
 ]
 
 export function Sidebar() {

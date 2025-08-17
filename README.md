@@ -63,7 +63,18 @@ Generates high-quality, tailored speeches for any occasion.
 *   **Contextual Input**: Provide the constituency, topic, desired tone (Inspirational, Aggressive, Formal, Empathetic), and language (Assamese or English).
 *   **Custom Speech Generation**: The AI crafts a well-structured and impactful speech that incorporates local context and resonates with the target audience.
 
-### 7. Settings (`/dashboard/settings`)
+### 7. Legal & Political Advisor (`/dashboard/legal-advisor`)
+
+An AI-powered GPT to provide expert guidance on legal and political matters for Indian leaders.
+
+*   **Simplified Explanations**: Get clear, non-technical explanations of laws, policies, and government schemes.
+*   **Compliance Guidance**: Receive advice on legal compliance for speeches, campaigns, and constituency work.
+*   **Risk Assessment**: The AI assesses political strategies against the Constitution, Representation of People’s Act, Model Code of Conduct, and other relevant laws.
+*   **Safe Alternatives**: If a suggested action is risky, the advisor will propose a safe, compliant alternative.
+*   **MSME Scheme Guidance**: Understand how policies and subsidies affect small businesses and entrepreneurs.
+*   **Cites Sources**: The advisor always cites the source law or policy for its recommendations.
+
+### 8. Settings (`/dashboard/settings`)
 
 Manage your account and application preferences.
 

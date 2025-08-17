@@ -6,4 +6,5 @@ import '@/ai/flows/news-analyzer.ts';
 import '@/ai/flows/problem-checker.ts';
 import '@/ai/flows/speech-generator.ts';
 import '@/ai/flows/constituency-pulse.ts';
+import '@/ai/flows/legal-advisor.ts';
 import '@/ai/schemas/speech-generator-schemas.ts';
